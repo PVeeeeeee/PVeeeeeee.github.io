@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINESCOLHE — Modo Trunfo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#0f1015;--card:#181a20;--pri:#a29bfe;--pri-h:#81ecec;--accent:#e50914;--tx:#f3f4f6;--mu:#9ca3af;--line:#2a2e39;--r:12px;--shadow:0 10px 30px rgba(0,0,0,.5);--ok:#4cff8a;--er:#ff5252;--ft:'Cinzel',serif;--fb:'Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+header{background:rgba(15,16,21,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;padding:.75rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:.75rem;font-family:var(--ft);font-size:1.35rem;font-weight:700;color:var(--pri);text-decoration:none}
+.tag{font-size:.8rem;font-weight:600;color:var(--mu);border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem}
+main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:1.25rem}
+h1{font-family:var(--ft);color:var(--pri);text-align:center;margin-bottom:1rem;font-size:1.7rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem;animation:fi .3s ease-in-out}
+section[hidden],[hidden]{display:none!important}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+select,input[type=text],input[type=number]{width:100%;padding:.75rem;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;font:inherit;font-size:.95rem}
+input:focus,select:focus{outline:none;border-color:var(--pri)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem 1.5rem;border:0;border-radius:var(--r);background:var(--pri);color:#121212;font:inherit;font-weight:700;cursor:pointer;transition:all .2s}
+button:hover{background:var(--pri-h)}button:disabled{opacity:.5;cursor:wait}
+button.alt{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button.alt:hover{border-color:var(--pri);background:rgba(162,155,254,.1)}
+.row{display:flex;gap:.75rem;margin-top:.75rem;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;font-weight:600;margin:1.1rem 0 .4rem}
+.chk{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;background:rgba(162,155,254,.08);padding:.8rem 1rem;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--pri)}
+.code{font-family:var(--ft);font-size:2.4rem;letter-spacing:.3em;text-align:center;font-weight:700;color:var(--pri);padding-left:.3em}
+ul{list-style:none;margin:1rem 0 0;padding:0}
+li{padding:.6rem .9rem;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:.5rem;display:flex;justify-content:space-between}
+li.me{border-color:var(--pri);background:rgba(162,155,254,.1)}li b{color:var(--pri)}
+.center{text-align:center}.big{font-family:var(--ft);font-size:1.3rem;font-weight:700;color:var(--pri)}
+small,.mu{color:var(--mu);font-size:.85rem}
+.card{display:grid;grid-template-columns:minmax(110px,220px) 1fr;gap:1.25rem;background:#0b0b0b;border:3px solid var(--line);border-radius:var(--r);padding:1rem;margin-top:1rem}
+.pbox{position:relative;aspect-ratio:2/3;background:#151515;border-radius:8px;overflow:hidden}
+.pbox img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:8px;right:8px;z-index:2;background:rgba(15,16,21,.88);backdrop-filter:blur(6px);border:1px solid rgba(255,215,0,.5);color:#ffd700;padding:3px 8px;border-radius:6px;font-size:.85rem;font-weight:700}
+.ttl{font-family:var(--ft);font-weight:700;font-size:1.25rem;color:var(--pri);margin-bottom:.4rem}
+.at{display:grid;grid-template-columns:1fr auto auto;gap:.7rem;align-items:center;margin-top:.45rem;padding:.55rem .75rem;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.04);transition:background .2s}
+.at:hover{background:rgba(255,255,255,.1)}
+.at.used{opacity:.35}.at.used span:first-child{text-decoration:line-through}
+.ab{display:flex;gap:.35rem}.ab button{padding:.15rem .7rem;border-radius:6px;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.9rem;margin-top:1rem}
+.mini{background:#0b0b0b;border:3px solid var(--line);border-radius:var(--r);padding:.5rem;text-align:center;font-size:.85rem}
+.mini.win{border-color:var(--ok);box-shadow:0 10px 30px rgba(76,255,138,.25)}
+.mini .t{font-weight:600;margin-top:.4rem}
+.fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;animation:pop .3s ease-out}
+.fx small{font-size:1rem;color:inherit}
+.fx.w{background:rgba(30,160,80,.3);color:var(--ok)}
+.fx.l{background:rgba(0,0,0,.62);color:var(--er);backdrop-filter:grayscale(1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--accent);padding:.7rem 1.2rem;border-radius:10px;display:none;z-index:200;box-shadow:var(--shadow)}
+@media (max-width:520px){.card{grid-template-columns:110px 1fr;gap:.8rem}main{padding:.9rem}section{padding:1rem}.at{font-size:.9rem}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../cinescolhe/" class="brand" id="brand"><i class="fa-solid fa-film"></i><span>CINESCOLHE</span></a>
+  <span class="tag"><i class="fa-solid fa-clone"></i> Modo Trunfo</span>
+</header>
+<main>
+<h1>Modo Trunfo</h1>
+
+<section id="home">
+  <label style="margin-top:0">Seu nome</label>
+  <input type="text" id="name" maxlength="16" placeholder="Ex.: Ana">
+  <div class="row"><button id="bCreate">Criar sala</button></div>
+  <label>ou entre numa sala com o código</label>
+  <div class="row"><input type="text" id="code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"><button id="bJoin" class="alt">Entrar</button></div>
+</section>
+
+<section id="lobby" hidden>
+  <small>Código da sala (ou envie o link)</small>
+  <div class="code" id="roomCode">----</div>
+  <div class="center"><button class="alt" id="bCopy">Copiar link</button></div>
+  <ul id="lobbyPlayers"></ul>
+  <div id="hostCfg">
+    <label>Cartas por jogador</label><input type="number" id="cpp" value="5" min="2" max="8">
+    <label>Máximo de jogadores</label><input type="number" id="max" value="4" min="2" max="8">
+    <label>Filmes vêm das listas do CineEscolhe</label>
+    <div class="chk"><input type="checkbox" id="useW" checked> Assistidos (watched.csv)</div>
+    <div class="chk"><input type="checkbox" id="useL" checked> Quero ver (watchlist.csv)</div>
+    <div class="row"><button id="bStart">▶ Iniciar jogo</button></div>
+  </div>
+  <p id="waitHost" class="center" hidden><small>Aguardando o anfitrião iniciar…</small></p>
+</section>
+
+<section id="game" hidden>
+  <div class="center"><div class="big" id="hdr"></div><small id="sub"></small></div>
+  <div id="cardBox"></div>
+  <div id="resBox" hidden></div>
+  <ul id="counts"></ul>
+</section>
+
+<section id="end" hidden>
+  <div class="big center">🏆 Fim de jogo</div>
+  <ul id="final"></ul>
+  <div class="row"><button id="bAgain">Voltar à sala</button></div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const API='https://cinescolhe-tmdb.pvitorss2004.workers.dev',IMG='https://image.tmdb.org/t/p/w342',TOTAL=6,PAUSE=8;
+const money=v=>'$'+(v>=1e9?(v/1e9).toFixed(2)+'B':(v/1e6).toFixed(1)+'M');
+const A={rating:{n:'Nota',i:'⭐',f:v=>v.toFixed(1)},year:{n:'Ano',i:'📅',f:v=>v},runtime:{n:'Duração',i:'⏱️',f:v=>v+' min'},budget:{n:'Orçamento',i:'💰',f:money},revenue:{n:'Bilheteria',i:'🎟️',f:money}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const show=id=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let peer,isHost=false,hostConn=null,me={id:null,name:''},conns={},players={},room='',G=null,cdT=null;
+
+/* ---------- TMDB (via seu Worker) ---------- */
+const tm=async p=>{const r=await fetch(API+p);if(!r.ok)throw new Error(r.status);return r.json()};
+const yr=r=>parseInt((r.release_date||'').slice(0,4))||0;
+async function build(m){
+  const q=async y=>(await tm(`/3/search/movie?query=${encodeURIComponent(m.name)}${y?`&year=${y}`:''}&language=pt-BR`)).results||[];
+  const ok=r=>!m.year||Math.abs(yr(r)-m.year)<=1;
+  let res=m.year?(await q(m.year)).filter(ok):[];
+  if(!res.length)res=(await q(0)).filter(ok);
+  const b=res[0];if(!b)return null;
+  const d=await tm(`/3/movie/${b.id}?language=pt-BR`);
+  const c={id:b.id,title:d.title||b.title||m.name,year:yr(d)||yr(b),rating:+d.vote_average||0,runtime:d.runtime||0,budget:d.budget||0,revenue:d.revenue||0,poster:d.poster_path||b.poster_path};
+  return c.rating&&c.year&&c.runtime&&c.budget&&c.revenue&&c.poster?c:null; // só cartas completas
+}
+
+/* ---------- rede (PeerJS: o anfitrião é o servidor) ---------- */
+const setName=()=>{me.name=($('#name').value.trim()||'Jogador').slice(0,16)};
+function createRoom(){setName();isHost=true;openRoom()}
+function openRoom(){
+  room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+  peer&&peer.destroy();peer=new Peer('ct-'+room);
+  peer.on('open',()=>{me.id='host';players.host={id:'host',name:me.name};enterLobby();pushState()});
+  peer.on('error',e=>e.type==='unavailable-id'?openRoom():toast('Erro: '+e.type));
+  peer.on('connection',c=>{
+    c.on('data',d=>hostRecv(c,d));
+    c.on('close',()=>{delete conns[c.peer];delete players[c.peer];pushState();if(G&&G.running){delete G.hands[c.peer];if(G.phase==='choose')nextRound()}});
+  });
+}
+function joinRoom(){
+  setName();const code=$('#code').value.trim().toUpperCase();
+  if(code.length!==4)return toast('Digite o código de 4 letras');
+  room=code;peer=new Peer();
+  peer.on('open',id=>{
+    me.id=id;hostConn=peer.connect('ct-'+code,{reliable:true});
+    hostConn.on('open',()=>{hostConn.send({t:'join',name:me.name});enterLobby()});
+    hostConn.on('data',onMsg);
+    hostConn.on('close',()=>{toast('Conexão com a sala encerrada');show('home')});
+  });
+  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Sala não encontrada':'Erro: '+e.type));
+}
+function enterLobby(){$('#roomCode').textContent=room;$('#hostCfg').hidden=!isHost;$('#waitHost').hidden=isHost;show('lobby')}
+const send=m=>isHost?hostRecv({peer:'host'},m):hostConn&&hostConn.send(m);
+const sendTo=(id,m)=>id==='host'?onMsg(m):(conns[id]&&conns[id].open&&conns[id].send(m));
+function broadcast(m){Object.values(conns).forEach(c=>c.open&&c.send(m));onMsg(m)}
+const pushState=()=>broadcast({t:'state',players:Object.values(players)});
+
+/* ---------- lógica do anfitrião ---------- */
+function hostRecv(c,d){
+  if(d.t==='join'){
+    if(G&&G.running)return c.send({t:'busy'});
+    if(Object.keys(players).length>=+$('#max').value)return c.send({t:'full'});
+    conns[c.peer]=c;players[c.peer]={id:c.peer,name:String(d.name).slice(0,16)||'Jogador'};pushState();
+  }
+  if(d.t==='pick')pick(c.peer,d.attr,d.dir);
+}
+async function startGame(){
+  const btn=$('#bStart'),ids=Object.keys(players),reset=()=>{btn.disabled=false;btn.textContent='▶ Iniciar jogo'};
+  if(ids.length<2)return toast('São necessários ao menos 2 jogadores');
+  const files=[];$('#useW').checked&&files.push('watched.csv');$('#useL').checked&&files.push('watchlist.csv');
+  if(!files.length)return toast('Marque ao menos uma lista');
+  btn.disabled=true;btn.textContent='Lendo listas…';
+  let rows=[];
+  for(const f of files){for(const base of ['../cinescolhe/','../','./']){
+    try{const r=await fetch(base+f);if(r.ok){rows=rows.concat(Papa.parse(await r.text(),{header:true,skipEmptyLines:true}).data);break}}catch(e){}}}
+  const seen=new Set();
+  rows=rows.map(r=>({name:(r.Name||r.Title||'').trim(),year:parseInt(r.Year)||0})).filter(m=>m.name&&!seen.has(m.name+m.year)&&seen.add(m.name+m.year));
+  if(rows.length<ids.length*3){reset();return toast('Não encontrei watched.csv / watchlist.csv do CineEscolhe')}
+  shuffle(rows);
+  const cpp=Math.max(2,Math.min(8,+$('#cpp').value||5)),need=ids.length*cpp,deck=[],got=new Set();
+  for(let i=0;deck.length<need&&i<rows.length&&i<need*8;i+=6){
+    const res=await Promise.all(rows.slice(i,i+6).map(m=>build(m).catch(()=>null)));
+    res.forEach(c=>{if(c&&!got.has(c.id)&&deck.length<need){got.add(c.id);deck.push(c)}});
+    btn.textContent=`Carregando filmes… ${deck.length}/${need}`;
+  }
+  reset();
+  const per=Math.floor(deck.length/ids.length);
+  if(per<2)return toast('Poucos filmes com todos os dados. Marque mais listas.');
+  shuffle(deck);
+  G={running:true,hands:{},used:new Set(),luck:false,n:0,chooser:ids[Math.random()*ids.length|0],phase:'',top:{}};
+  ids.forEach((id,k)=>G.hands[id]=deck.slice(k*per,(k+1)*per));
+  broadcast({t:'start'});nextRound();
+}
+const activeIds=()=>Object.keys(players).filter(id=>G.hands[id]&&G.hands[id].length);
+const counts=()=>Object.values(players).map(p=>({id:p.id,name:p.name,n:(G.hands[p.id]||[]).length}));
+function nextRound(){
+  clearTimeout(G.to);
+  const act=activeIds();
+  if(G.n>=TOTAL||act.length<2)return endGame();
+  if(!act.includes(G.chooser))G.chooser=act[0];
+  G.phase='choose';G.top={};act.forEach(id=>G.top[id]=G.hands[id][0]);
+  const base={t:'round',n:G.n+1,chooser:G.chooser,chooserName:players[G.chooser].name,used:[...G.used],luck:G.luck,counts:counts()};
+  Object.keys(players).forEach(id=>sendTo(id,{...base,card:G.top[id]||null}));
+}
+function pick(id,attr,dir){
+  if(!G||G.phase!=='choose'||id!==G.chooser)return;
+  const act=Object.keys(G.top);let w;
+  if(attr==='luck'){if(G.luck)return;G.luck=true;w=act[Math.random()*act.length|0]}
+  else{
+    if(!A[attr]||G.used.has(attr)||(dir!=='max'&&dir!=='min'))return;
+    G.used.add(attr);let best=null;
+    act.forEach(i=>{const v=G.top[i][attr];
+      if(!best||(dir==='max'?v>best.v:v<best.v)||(v===best.v&&i===G.chooser))best={id:i,v}}); // empate favorece quem escolheu
+    w=best.id;
+  }
+  G.phase='result';
+  const table=act.map(i=>G.top[i]);
+  act.forEach(i=>G.hands[i].shift());
+  G.hands[w].push(...table);G.n++;G.chooser=w;
+  broadcast({t:'result',attr,dir,luck:attr==='luck',winner:w,winnerName:players[w].name,gained:table.length-1,
+    rows:act.map(i=>({id:i,name:players[i].name,card:G.top[i]})),counts:counts()});
+  G.to=setTimeout(nextRound,PAUSE*1000);
+}
+function endGame(){
+  G.running=false;
+  broadcast({t:'end',ranking:counts().sort((a,b)=>b.n-a.n)});
+}
+
+/* ---------- interface (host e clientes) ---------- */
+function cardHTML(c,chooser,used,luck){
+  const rows=Object.keys(A).map(k=>{
+    const u=used.includes(k);
+    const act=chooser&&!u?`<span class="ab"><button data-a="${k}" data-d="max" title="Maior vence">▲</button><button data-a="${k}" data-d="min" title="Menor vence">▼</button></span>`:(u?'<span class="mu">usado</span>':'<span></span>');
+    return `<div class="at${u?' used':''}"><span>${A[k].i} ${A[k].n}</span><b>${A[k].f(c[k])}</b>${act}</div>`;
+  }).join('');
+  const lk=`<div class="at${luck?' used':''}"><span>🎲 Sorte</span><span></span>${chooser&&!luck?'<span class="ab"><button data-a="luck">sortear</button></span>':(luck?'<span class="mu">usada</span>':'<span></span>')}</div>`;
+  return `<div class="card"><div class="pbox"><span class="badge">★ ${c.rating.toFixed(1)}</span><img src="${IMG+c.poster}" alt=""></div><div><div class="ttl">${esc(c.title)}</div>${rows}${lk}</div></div>`;
+}
+function renderCounts(list,chooser){
+  $('#counts').innerHTML=list.map(p=>`<li class="${p.id===me.id?'me':''}"><span>${esc(p.name)}${p.id===chooser?' 👑':''}${p.id===me.id?' (você)':''}</span><b>${p.n} carta(s)</b></li>`).join('');
+}
+function onMsg(m){
+  switch(m.t){
+    case 'full':toast('Sala cheia');show('home');break;
+    case 'busy':toast('O jogo desta sala já começou');show('home');break;
+    case 'state':$('#lobbyPlayers').innerHTML=m.players.map(p=>`<li class="${p.id===me.id?'me':''}"><span>${esc(p.name)}${p.id===me.id?' (você)':''}</span></li>`).join('');break;
+    case 'start':show('game');$('#cardBox').innerHTML='';$('#resBox').hidden=true;break;
+    case 'round':{
+      clearInterval(cdT);show('game');
+      const mine=m.chooser===me.id;
+      $('#hdr').textContent=`Duelo ${m.n} de ${TOTAL}`;
+      $('#sub').textContent=mine?'👑 Sua vez: escolha um atributo (▲ maior vence · ▼ menor vence)':`👑 ${m.chooserName} está escolhendo…`;
+      $('#resBox').hidden=true;$('#cardBox').hidden=false;
+      $('#cardBox').innerHTML=m.card?cardHTML(m.card,mine,m.used,m.luck):'<p class="center mu">Você está sem cartas. Acompanhe o jogo!</p>';
+      renderCounts(m.counts,m.chooser);break}
+    case 'result':{
+      const label=m.luck?'🎲 Sorte':`${A[m.attr].i} ${A[m.attr].n} ${m.dir==='max'?'▲ maior':'▼ menor'}`;
+      $('#hdr').textContent=`🏆 ${m.winnerName} venceu!`;
+      $('#cardBox').hidden=true;$('#resBox').hidden=false;
+      $('#resBox').innerHTML=`<p class="center">${label} · levou ${m.gained} carta(s) <small id="cd"></small></p><div class="grid">${m.rows.map(r=>
+        `<div class="mini${r.id===m.winner?' win':''}"><div class="pbox"><img src="${IMG+r.card.poster}" alt=""><div class="fx ${r.id===m.winner?'w':'l'}"><span>${r.id===m.winner?'✓':'✗'}</span><small>${m.luck?'🎲':A[m.attr].f(r.card[m.attr])}</small></div></div><div class="t">${esc(r.card.title)}</div><small>${esc(r.name)}</small></div>`).join('')}</div>`;
+      $('#sub').textContent='';renderCounts(m.counts,m.winner);
+      let s=PAUSE;clearInterval(cdT);const up=()=>{const e=$('#cd');if(e)e.textContent=`· próximo duelo em ${s}s`;s--;if(s<0)clearInterval(cdT)};
+      up();cdT=setInterval(up,1000);break}
+    case 'end':clearInterval(cdT);
+      $('#final').innerHTML=m.ranking.map((p,i)=>`<li class="${p.id===me.id?'me':''}"><span>${i===0?'🏆 ':(i+1)+'º '}${esc(p.name)}</span><b>${p.n} carta(s)</b></li>`).join('');
+      show('end');$('#bAgain').hidden=!isHost;break;
+    case 'lobby':enterLobby();break;
+  }
+}
+
+/* ---------- eventos ---------- */
+$('#bCreate').onclick=createRoom;$('#bJoin').onclick=joinRoom;$('#bStart').onclick=startGame;
+$('#bAgain').onclick=()=>{G=null;broadcast({t:'lobby'})};
+$('#bCopy').onclick=()=>{const u=location.origin+location.pathname+'?sala='+room;
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiado!'),()=>prompt('Copie o link:',u))};
+$('#cardBox').onclick=e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  send({t:'pick',attr:b.dataset.a,dir:b.dataset.d});
+  $('#cardBox').querySelectorAll('button').forEach(x=>x.disabled=true);
+};
+$('#brand').href=location.pathname.toLowerCase().includes('/cinescolhe/')?'../':'../cinescolhe/';
+const q=new URLSearchParams(location.search).get('sala');
+if(q)$('#code').value=q.toUpperCase().slice(0,4);
+</script>
+</body>
+</html>
