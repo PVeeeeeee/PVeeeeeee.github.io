@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adivinha a Música</title>
+<style>
+:root{--bg:#0f1020;--card:#1b1d3a;--ac:#ff4f8b;--ac2:#7c5cff;--tx:#f2f3ff;--mu:#9a9dc7;--ok:#3ddc97;--er:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,#2a1f5c,var(--bg) 60%);color:var(--tx);font:16px/1.4 system-ui,sans-serif;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:720px;padding-top:44px}
+#vol{position:fixed;top:12px;right:12px;display:flex;align-items:center;gap:6px;background:var(--card);padding:4px 12px 4px 6px;border-radius:999px;box-shadow:0 4px 16px #0006;z-index:8}
+#vol button{padding:4px 8px;background:none;font-size:1.2rem;line-height:1}
+#vol input{width:90px;accent-color:var(--ac)}
+h1{text-align:center;font-size:1.8rem;margin:8px 0 18px}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+section{background:var(--card);border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 8px 30px #0006}
+section[hidden]{display:none}
+select,input[type=text],input[type=number]{width:100%;padding:12px;border-radius:10px;border:2px solid #34376b;background:#12132b;color:var(--tx);font-size:1rem}
+input:focus,select:focus{outline:none;border-color:var(--ac2)}
+button{padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.alt{background:#34376b}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;color:var(--mu);font-size:.85rem;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)}.chk input{width:auto}
+.code{font-size:2.4rem;letter-spacing:.3em;text-align:center;font-weight:800;color:var(--ac)}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li{padding:8px 12px;border-radius:8px;background:#12132b;margin-bottom:6px;display:flex;justify-content:space-between}
+li b{color:var(--ok)}
+.bar{height:10px;background:#12132b;border-radius:6px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#bar.next{background:linear-gradient(90deg,var(--ok),#2aa6ff)}
+.center{text-align:center}
+.big{font-size:1.3rem;font-weight:700}
+#reveal{display:flex;gap:14px;align-items:center;background:#12132b;border-radius:12px;padding:12px;margin-top:12px}
+#reveal[hidden]{display:none}
+#reveal img{width:84px;height:84px;border-radius:10px;background:#34376b}
+#feed{max-height:150px;overflow:auto;margin-top:12px;color:var(--mu);font-size:.9rem}
+#feed div{padding:2px 0}#feed b{color:var(--tx)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--er);padding:10px 18px;border-radius:10px;display:none;z-index:9}
+small{color:var(--mu)}
+</style>
+</head>
+<body>
+<div id="vol"><button id="bVol" aria-label="Silenciar ou ativar o som">🔊</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="Volume"></div>
+<main>
+<h1>🎵 <span>Adivinha a Música</span></h1>
+
+<section id="home">
+  <label>Seu nome</label>
+  <input type="text" id="name" maxlength="16" placeholder="Ex.: Ana">
+  <div class="row"><button id="bCreate">Criar sala</button></div>
+  <label>ou entre numa sala com o código</label>
+  <div class="row"><input type="text" id="code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"><button id="bJoin" class="alt">Entrar</button></div>
+</section>
+
+<section id="lobby" hidden>
+  <small>Código da sala (ou envie o link)</small>
+  <div class="code" id="roomCode">----</div>
+  <div class="center"><button class="alt" id="bCopy">Copiar link</button></div>
+  <ul id="lobbyPlayers"></ul>
+  <div id="hostCfg">
+    <label>Modo de jogo</label><select id="mode"><option value="title">🎵 Acertar a música</option><option value="artist">🎤 Acertar o cantor ou banda</option></select>
+    <label>Rodadas</label><input type="number" id="rounds" value="10" min="1" max="100">
+    <label>Máximo de jogadores</label><input type="number" id="max" value="8" min="2" max="30">
+    <label>Playlists do Deezer: nome para buscar, ID ou link</label>
+    <div class="chk"><input type="checkbox" id="useG" checked> Top mundial (histórico)</div>
+    <input type="text" id="pg" value="Top 200 greatest songs of all time">
+    <div class="chk"><input type="checkbox" id="useB" checked> Top Brasil</div>
+    <input type="text" id="pb" value="Top Brazil">
+    <div class="row"><button id="bStart">▶ Iniciar jogo</button></div>
+  </div>
+  <p id="waitHost" class="center" hidden><small>Aguardando o anfitrião iniciar…</small></p>
+</section>
+
+<section id="game" hidden>
+  <div class="center"><small id="rinfo">Rodada</small><div class="big" id="status">…</div></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="row"><input type="text" id="guess" placeholder="Digite o nome da música e dê Enter" autocomplete="off"></div>
+  <div class="row"><button class="alt" id="bSkip">🤷 Não sei (0/0)</button></div>
+  <div id="reveal" hidden><img id="cover" alt=""><div><div class="big" id="rTitle"></div><div id="rArtist"></div><div id="rWho" style="color:var(--ok);margin-top:4px"></div></div></div>
+  <div id="feed"></div>
+  <ul id="board"></ul>
+</section>
+
+<section id="end" hidden>
+  <div class="big center">🏆 Fim de jogo</div>
+  <ul id="final"></ul>
+  <div class="row"><button id="bAgain">Voltar à sala</button></div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const CFG={ROUND_MS:30000,REVEAL_MS:6000,MAX_PTS:1000,MIN_PTS:100};
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const audio=new Audio();
+let myVote=false,peer,isHost=false,hostConn=null,me={id:null,name:''},conns={},players={},room='',game=null,lastPlayers=[],lastMax=8,playing=false;
+
+const show=id=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)};
+const li=(t,r)=>{const e=document.createElement('li');const a=document.createElement('span');a.textContent=t;e.append(a);if(r!=null){const b=document.createElement('b');b.textContent=r;e.append(b)}return e};
+const fill=(ul,arr,pts)=>{ul.replaceChildren(...arr.map((p,i)=>li((pts?(i+1)+'º ':'')+p.name+(p.id===me.id?' (você)':''),pts?p.score+' pts':'')))};
+
+/* ---------- API (Deezer via JSONP, pois não tem CORS) ---------- */
+const jsonp=url=>new Promise((res,rej)=>{
+  const cb='cb'+Math.random().toString(36).slice(2),s=document.createElement('script');
+  const end=()=>{clearTimeout(to);delete window[cb];s.remove()};
+  const to=setTimeout(()=>{end();rej(new Error('tempo esgotado'))},15000);
+  window[cb]=d=>{end();d.error?rej(new Error(d.error.message||'erro da API')):res(d)};
+  s.onerror=()=>{end();rej(new Error('falha de rede'))};
+  s.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb;
+  document.head.appendChild(s);
+});
+
+
+/* resolve nome/ID/link -> faixas com prévia, tentando várias candidatas */
+async function loadPlaylist(q){
+  const m=q.match(/playlist\/(\d+)/)||q.match(/^(\d+)$/);
+  let cands=[];
+  if(m)cands=[m[1]];
+  else{
+    const r=await jsonp('https://api.deezer.com/search/playlist?limit=25&q='+encodeURIComponent(q));
+    cands=(r.data||[]).filter(p=>p.nb_tracks>=30)
+      .sort((a,b)=>((/deezer/i.test(b.user&&b.user.name)?1e4:0)+b.nb_tracks)-((/deezer/i.test(a.user&&a.user.name)?1e4:0)+a.nb_tracks))
+      .slice(0,5).map(p=>p.id);
+  }
+  if(!cands.length)throw new Error('nenhuma playlist encontrada para "'+q+'"');
+  for(const id of cands){
+    try{
+      const r=await jsonp(`https://api.deezer.com/playlist/${id}/tracks?limit=200`);
+      const t=(r.data||[]).filter(x=>x.preview);
+      if(t.length>=10)return t;
+    }catch(e){}
+  }
+  throw new Error('as playlists encontradas para "'+q+'" não estão acessíveis');
+}
+
+/* ---------- comparação de respostas ---------- */
+const norm=(s,isTitle)=>{s=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(isTitle)s=s.replace(/\s-\s.*$/,'');
+  return s.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()};
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length]};
+function match(guess,track){
+  const art=game.mode==='artist',strip=x=>x.replace(/^the /,'');
+  const g=strip(norm(guess)),t=strip(art?norm(track.artist.name):norm(track.title_short||track.title,true));
+  if(!g||!t)return false;
+  const tol=t.length>8?2:t.length>4?1:0;
+  return lev(g,t)<=tol||(t.length>=4&&(' '+g+' ').includes(' '+t+' '));
+}
+
+/* ---------- rede (PeerJS: o anfitrião é o "servidor") ---------- */
+function unlockAudio(){audio.src=SILENT;audio.play().catch(()=>{})}
+function setName(){me.name=($('#name').value.trim()||'Jogador').slice(0,16);}
+
+function createRoom(){
+  setName();unlockAudio();isHost=true;openRoom();
+}
+function openRoom(){
+  room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+  peer&&peer.destroy();
+  peer=new Peer('mq-'+room);
+  peer.on('open',()=>{me.id='host';players.host={id:'host',name:me.name,score:0};enterLobby();pushState()});
+  peer.on('error',e=>e.type==='unavailable-id'?openRoom():toast('Erro: '+e.type));
+  peer.on('connection',c=>{
+    c.on('open',()=>{
+      if(Object.keys(players).length>=+$('#max').value){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+      conns[c.peer]=c;
+    });
+    c.on('data',d=>hostRecv(c,d));
+    c.on('close',()=>{delete conns[c.peer];delete players[c.peer];pushState();checkSkips()});
+  });
+}
+function joinRoom(){
+  setName();const code=$('#code').value.trim().toUpperCase();
+  if(code.length!==4)return toast('Digite o código de 4 letras');
+  unlockAudio();room=code;
+  peer=new Peer();
+  peer.on('open',id=>{
+    me.id=id;hostConn=peer.connect('mq-'+code,{reliable:true});
+    hostConn.on('open',()=>{hostConn.send({t:'join',name:me.name});enterLobby()});
+    hostConn.on('data',onMsg);
+    hostConn.on('close',()=>{toast('Conexão com a sala encerrada');audio.pause();show('home')});
+  });
+  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Sala não encontrada':'Erro: '+e.type));
+}
+function enterLobby(){
+  $('#roomCode').textContent=room;
+  $('#hostCfg').hidden=!isHost;$('#waitHost').hidden=isHost;
+  show('lobby');
+}
+const send=m=>isHost?hostRecv({peer:'host'},m):hostConn&&hostConn.send(m);
+function broadcast(m){Object.values(conns).forEach(c=>c.open&&c.send(m));onMsg(m)}
+function pushState(){broadcast({t:'state',players:Object.values(players)})}
+
+/* ---------- lógica do anfitrião ---------- */
+function hostRecv(c,d){
+  if(d.t==='join'){players[c.peer]={id:c.peer,name:String(d.name).slice(0,16)||'Jogador',score:0};pushState();checkSkips();
+    if(game&&game.running)c.send&&c.send({t:'start'})}
+  if(d.t==='guess')handleGuess(c.peer,String(d.text).slice(0,80));
+  if(d.t==='skip')handleSkip(c.peer);
+}
+async function startGame(){
+  const ids=[];if($('#useG').checked)ids.push($('#pg').value.trim());if($('#useB').checked)ids.push($('#pb').value.trim());
+  if(!ids.length)return toast('Escolha ao menos uma playlist');
+  $('#bStart').disabled=true;$('#bStart').textContent='Carregando playlists…';
+  let pool=[];
+  try{for(const q of ids){const tr=await loadPlaylist(q);pool=pool.concat(tr)}}
+  catch(e){toast('Erro ao carregar playlist: '+e.message);$('#bStart').disabled=false;$('#bStart').textContent='▶ Iniciar jogo';return}
+  $('#bStart').disabled=false;$('#bStart').textContent='▶ Iniciar jogo';
+  const seen=new Set();pool=pool.filter(t=>!seen.has(t.id)&&seen.add(t.id));
+  if(pool.length<1)return toast('Nenhuma música com prévia encontrada');
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  Object.values(players).forEach(p=>p.score=0);
+  game={queue:pool.slice(0,Math.max(1,+$('#rounds').value||10)),i:-1,running:true,mode:$('#mode').value};
+  broadcast({t:'start'});pushState();nextRound();
+}
+function nextRound(){
+  clearTimeout(game.to);game.i++;
+  if(game.i>=game.queue.length)return endGame();
+  const t=game.cur=game.queue[game.i];game.phase='playing';game.skips=new Set();game.t0=Date.now();
+  broadcast({t:'round',n:game.i+1,total:game.queue.length,url:t.preview,dur:CFG.ROUND_MS,mode:game.mode,skips:0,ptotal:Object.keys(players).length});
+  game.to=setTimeout(()=>reveal(null),CFG.ROUND_MS);
+}
+function handleGuess(id,text){
+  if(!game||game.phase!=='playing'||!players[id]||!text.trim())return;
+  if(match(text,game.cur))reveal(id);
+  else broadcast({t:'feed',name:players[id].name,text});
+}
+function handleSkip(id){
+  if(!game||game.phase!=='playing'||!players[id])return;
+  game.skips.add(id);checkSkips();
+}
+function checkSkips(){
+  if(!game||game.phase!=='playing')return;
+  [...game.skips].forEach(i=>{if(!players[i])game.skips.delete(i)});
+  const total=Object.keys(players).length;
+  broadcast({t:'skips',n:game.skips.size,total});
+  if(total>0&&game.skips.size>=total)reveal(null,true);
+}
+function reveal(wid,skipped){
+  if(game.phase!=='playing')return;
+  game.phase='reveal';clearTimeout(game.to);
+  const el=Date.now()-game.t0,pts=Math.round(CFG.MAX_PTS-(CFG.MAX_PTS-CFG.MIN_PTS)*Math.min(1,el/CFG.ROUND_MS));
+  if(wid)players[wid].score+=pts;
+  const t=game.cur;
+  broadcast({t:'stop',skipped:!!skipped,next:CFG.REVEAL_MS,winner:wid?players[wid].name:null,pts,secs:(el/1000).toFixed(1),title:t.title_short||t.title,artist:t.artist.name,cover:t.album&&t.album.cover_medium});
+  pushState();
+  game.revealAt=Date.now()+CFG.REVEAL_MS;
+  game.to=setTimeout(nextRound,CFG.REVEAL_MS);
+}
+function endGame(){
+  game.running=false;
+  broadcast({t:'end',ranking:Object.values(players).sort((a,b)=>b.score-a.score)});
+}
+
+/* ---------- mensagens (host e clientes usam o mesmo tratamento) ---------- */
+function onMsg(m){
+  switch(m.t){
+    case 'full':toast('Sala cheia');show('home');break;
+    case 'state':
+      lastPlayers=m.players;
+      fill($('#lobbyPlayers'),m.players);
+      fill($('#board'),[...m.players].sort((a,b)=>b.score-a.score),true);
+      break;
+    case 'start':show('game');$('#feed').replaceChildren();$('#reveal').hidden=true;break;
+    case 'round':{
+      playing=true;myVote=false;show('game');updSkip(m.skips,m.ptotal);$('#bSkip').disabled=false;
+      $('#rinfo').textContent=`Rodada ${m.n} de ${m.total} · ${m.mode==='artist'?'🎤 Cantor/banda':'🎵 Música'}`;
+      $('#status').textContent=m.mode==='artist'?'🎤 Quem canta essa música?':'🎧 Que música é essa?';
+      $('#guess').placeholder=m.mode==='artist'?'Digite o cantor ou banda e dê Enter':'Digite o nome da música e dê Enter';
+      $('#reveal').hidden=true;$('#feed').replaceChildren();
+      $('#guess').disabled=false;$('#guess').value='';$('#guess').focus();
+      audio.src=m.url;audio.currentTime=0;audio.play().catch(()=>toast('Toque na tela para liberar o áudio'));
+      startBar(m.dur,false);
+      break}
+    case 'skips':updSkip(m.n,m.total);break;
+    case 'feed':{
+      const d=document.createElement('div'),b=document.createElement('b');
+      b.textContent=m.name;d.append(b,': '+m.text+' ✗');
+      const f=$('#feed');f.prepend(d);break}
+    case 'stop':{
+      playing=false;audio.pause();
+      startBar(m.next,true);
+      $('#guess').disabled=true;$('#bSkip').disabled=true;
+      $('#status').textContent=m.winner?`✅ ${m.winner} acertou!`:m.skipped?'⏭ Todos pularam':'⏱ Ninguém acertou';
+      $('#rTitle').textContent=m.title;$('#rArtist').textContent=m.artist;
+      $('#rWho').textContent=m.winner?`${m.winner}: +${m.pts} pts em ${m.secs}s`:'';
+      $('#cover').src=m.cover||'';$('#reveal').hidden=false;break}
+    case 'end':
+      audio.pause();fill($('#final'),m.ranking,true);show('end');
+      $('#bAgain').hidden=!isHost;break;
+    case 'lobby':enterLobby();break;
+  }
+}
+
+let barT=null,barEnd=0,barDur=1;
+function updBar(){
+  const left=Math.max(0,barEnd-Date.now());
+  $('#bar').style.width=(left/barDur*100)+'%';
+  if(!left)clearInterval(barT);
+}
+function startBar(ms,next){
+  clearInterval(barT);barDur=ms;barEnd=Date.now()+ms;
+  const b=$('#bar');b.classList.toggle('next',!!next);b.style.transition='none';
+  updBar();barT=setInterval(updBar,100);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  updBar();
+  if(playing&&audio.paused)audio.play().catch(()=>{});
+  if(isHost&&game&&game.running){ // recupera timers atrasados pelo navegador
+    if(game.phase==='playing'&&Date.now()-game.t0>=CFG.ROUND_MS)reveal(null);
+    else if(game.phase==='reveal'&&Date.now()>=game.revealAt)nextRound();
+  }
+});
+function updSkip(n,t){$('#bSkip').textContent=`${myVote?'✔ Você pulou':'🤷 Não sei'} (${n||0}/${t||0})`;window._sk=[n,t]}
+/* ---------- volume individual ---------- */
+let vol=.8,muted=false;
+try{const v=localStorage.getItem('mq_vol');if(v!==null&&!isNaN(+v))vol=Math.min(1,Math.max(0,+v))}catch(e){}
+function applyVol(){
+  audio.volume=muted?0:vol;
+  $('#volR').value=muted?0:Math.round(vol*100);
+  $('#bVol').textContent=(muted||vol===0)?'🔇':vol<.4?'🔈':vol<.7?'🔉':'🔊';
+}
+$('#volR').oninput=e=>{vol=e.target.value/100;muted=false;applyVol();try{localStorage.setItem('mq_vol',vol)}catch(x){}};
+$('#bVol').onclick=()=>{if(muted||vol===0){muted=false;if(vol===0)vol=.5}else muted=true;applyVol()};
+applyVol();
+/* ---------- eventos ---------- */
+$('#bSkip').onclick=()=>{if(!playing||myVote)return;myVote=true;$('#bSkip').disabled=true;send({t:'skip'})};
+$('#bCreate').onclick=createRoom;
+$('#bJoin').onclick=joinRoom;
+$('#bStart').onclick=startGame;
+$('#bAgain').onclick=()=>{game=null;broadcast({t:'lobby'})};
+$('#bCopy').onclick=()=>{const u=location.origin+location.pathname+'?sala='+room;
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiado!'),()=>prompt('Copie o link:',u))};
+$('#guess').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()&&playing){send({t:'guess',text:e.target.value});e.target.value=''}
+});
+const q=new URLSearchParams(location.search).get('sala');
+if(q)$('#code').value=q.toUpperCase().slice(0,4);
+</script>
+</body>
+</html>
