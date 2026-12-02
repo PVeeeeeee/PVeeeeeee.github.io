@@ -74,12 +74,19 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 .sl.win .cd{border-color:var(--ok);box-shadow:0 0 30px rgba(76,255,138,.4)}
 .sl.tie .cd{border-color:var(--gold);box-shadow:0 0 24px rgba(255,215,0,.3)}
 .sl.lose .cd{filter:grayscale(1) brightness(.55)}
-.fly{animation:fly .6s ease-out both}
+.fly{animation:fly .4s ease-out both}
 @keyframes fly{from{transform:translateY(190px) scale(.5);opacity:0}to{transform:none;opacity:1}}
 .fx{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;font-weight:800}
 .fx.w{background:rgba(30,160,80,.3);color:var(--ok)}.fx.t{background:rgba(255,215,0,.2);color:var(--gold)}.fx.l{color:var(--er)}
 .wall{background:rgba(0,0,0,.25);border:1px solid var(--border-color);border-radius:14px;padding:.7rem}
 .wt{font-weight:700;font-size:.85rem;color:var(--primary);margin-bottom:.5rem}
+.wall #last{margin-bottom:.8rem;padding-bottom:.8rem;border-bottom:1px solid var(--border-color)}
+.la{font-size:.78rem;color:var(--text-muted);margin-bottom:.4rem}
+.lr{display:flex;gap:.35rem;flex-wrap:wrap}
+.lc{width:44px;text-align:center;font-size:.58rem;line-height:1.2}.lc img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;border:2px solid var(--border-color);display:block}
+.lc.win img{border-color:var(--ok)}.lc.tie img{border-color:var(--gold)}.lc.lose img{filter:grayscale(1) brightness(.6)}
+.lc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lres{font-size:.82rem;font-weight:700;margin-top:.45rem}
 .wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:.5rem}
 .mc{text-align:center}.mc img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:2px solid var(--border-color);display:block}
 .mc small{display:block;font-size:.65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -162,7 +169,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
   <div class="seats" id="opps"></div>
   <div class="mid">
     <div class="arena" id="arena"></div>
-    <aside class="wall"><div class="wt">🖼️ Mural da partida</div><div class="wg" id="mural"></div></aside>
+    <aside class="wall"><div id="last" hidden></div><div class="wt">🖼️ Mural da partida</div><div class="wg" id="mural"></div></aside>
   </div>
   <div class="hand" id="me"></div>
 </section>
@@ -187,7 +194,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 <script>
 const $=s=>document.querySelector(s);
 let API='',IMG=''; // preenchidos no boot, lendo o index do CineEscolhe
-const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=6,SPIN_MS=5200; // PER = rodadas (e cartas por jogador) em cada giro
+const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=2.2,PAUSE_TB=3.5,SPIN_MS=5200; // PAUSE: segundos mostrando o vencedor da rodada // PER = rodadas (e cartas por jogador) em cada giro
 const A={rating:{n:'Nota',i:'⭐',up:'melhor nota',dn:'pior nota'},year:{n:'Ano',i:'📅',up:'mais recente',dn:'mais antigo'},runtime:{n:'Duração',i:'⏱️',up:'mais longo',dn:'mais curto'},budget:{n:'Orçamento',i:'💰',up:'maior orçamento',dn:'menor orçamento'},revenue:{n:'Bilheteria',i:'🎟️',up:'maior bilheteria',dn:'menor bilheteria'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const show=id=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
@@ -369,7 +376,7 @@ function spinSeq(list,done){ // roletas sincronizadas: o anfitrião sorteia, tod
 }
 function begin(ids,deck){
   const k=Math.random()*ids.length|0,per=PER*ids.length; // quem começa é sorteado
-  G={running:true,order:ids.slice(k).concat(ids.slice(0,k)),giros:ids.length,giro:0,r:0,rd:0,cards:{},deals:{},orig:{},hands:{},used:new Set(),wins:{},mural:[],phase:'spin',chooser:null,parts:[],played:{},tb:false,msg:''};
+  G={running:true,order:ids.slice(k).concat(ids.slice(0,k)),giros:ids.length,giro:0,r:0,rd:0,cards:{},deals:{},orig:{},hands:{},used:new Set(),wins:{},mural:[],phase:'spin',chooser:null,parts:[],played:{},tb:false,msg:'',last:null};
   deck.forEach(c=>G.cards[c.id]=c);
   ids.forEach((id,i)=>{G.deals[id]=deck.slice(i*per,(i+1)*per);G.orig[id]=[];G.hands[id]=[];G.wins[id]=0});
   broadcast({t:'start'});syncAll();
@@ -380,7 +387,7 @@ function view(id){
   return{t:'sync',me:id,phase:G.phase,giro:G.giro,giros:G.giros,r:G.r,rd:G.rd,tb:G.tb,attr:G.phase==='spin'?null:G.attr,dir:G.dir,chooser:G.chooser,parts:G.parts,
     players:alive().map(x=>({id:x,name:players[x].name,wins:G.wins[x]||0,n:(G.hands[x]||[]).length,played:!!G.played[x]})),
     hand:(G.hands[id]||[]).map(pub),used:[...G.used],played:G.played[id]||null,
-    mural:G.phase==='reveal'&&!G.tb&&G.reveal&&G.reveal.winner?G.mural.slice(0,-1):G.mural,reveal:G.reveal||null,gw:G.gw,champ:G.champ||null,msg:G.msg||''};
+    mural:G.phase==='reveal'&&!G.tb&&G.reveal&&G.reveal.winner?G.mural.slice(0,-1):G.mural,reveal:G.reveal||null,last:G.last||null,gw:G.gw,champ:G.champ||null,msg:G.msg||''};
 }
 const syncAll=()=>Object.keys(players).forEach(id=>sendTo(id,view(id)));
 function nextRound(){
@@ -407,6 +414,7 @@ function onPlay(id,c){
   if(G.parts.every(i=>G.played[i]))resolve();else syncAll();
 }
 const nameNow=i=>(players[i]||{}).name||'';
+function keepLast(){const r=G.reveal;if(r)G.last={tb:G.tb,attr:G.attr,dir:G.dir,winner:r.winner,tied:r.tied,rows:r.rows}} // resultado que fica na tela
 function resolve(){
   const ids=G.parts,a=G.attr,dir=G.dir;let best=null,tied=[];
   ids.forEach(i=>{const v=G.cards[G.played[i]][a];
@@ -421,13 +429,14 @@ function resolve(){
   }
   G.phase='reveal';syncAll();
   G.to=setTimeout(()=>{
+    keepLast();
     if(G.tb){
       G.gw=G.tbWinner;G.reveal=null;G.msg='';
       if(G.mural.length)G.phase='champ';
       else{G.champ={...pub(G.cards[G.played[G.tbWinner]]),by:nameNow(G.tbWinner)};G.phase='end';G.running=false} // mural vazio: a carta do desempate vira campeã
       syncAll();
     }else nextRound();
-  },PAUSE*1000);
+  },(G.tb?PAUSE_TB:PAUSE)*1000);
 }
 function finish(){
   const act=alive(),mx=Math.max(...act.map(i=>G.wins[i])),top=act.filter(i=>G.wins[i]===mx);
@@ -518,6 +527,14 @@ function render(m){
   $('#arena').innerHTML=a;
   // mural
   $('#mural').innerHTML=m.mural.length?m.mural.map(x=>`<div class="mc" title="${esc(x.title)} · ${esc(x.by)}"><img src="${x.poster}" alt=""><small>${esc(x.by)}</small></div>`).join(''):'<small style="grid-column:1/-1">Os filmes que vencem cada rodada ficam aqui.</small>';
+  // resultado da última rodada (fica visível durante todo o jogo)
+  const L=m.last,lb=$('#last');lb.hidden=!L;
+  if(L){
+    const wn=L.rows.find(x=>x.id===L.winner);
+    lb.innerHTML=`<div class="wt">⏮ Última rodada</div><div class="la">${A[L.attr].i} ${A[L.attr].n} · ${L.dir==='min'?'MENOR':'MAIOR'}${L.tb?' · desempate':''}</div>
+      <div class="lr">${L.rows.map(x=>`<div class="lc ${x.id===L.winner?'win':L.tied.includes(x.id)?'tie':'lose'}" title="${esc(x.card.title)} · ${esc(x.name)}"><img src="${x.card.poster}" alt=""><span>${esc(x.name)}</span></div>`).join('')}</div>
+      <div class="lres">${wn?`🏆 ${esc(wn.name)} venceu`:'⚖️ Empate · ninguém pontuou'}</div>`;
+  }
   // minha mão em leque (clique = jogada)
   const n=m.hand.length;
   $('#me').innerHTML=`<div class="hh"><span class="on">${esc(self.name)} (você) <span class="wn">★ ${self.wins}</span></span><small>${canPlay?'👆 Clique em um filme para jogá-lo':playedId?'✓ Carta jogada — aguardando os outros':''}</small></div>`+
@@ -534,7 +551,7 @@ function sounds(p,m){
   if(!p||p.phase!==m.phase||p.rd!==m.rd||p.tb!==m.tb){
     if(m.phase==='attr')sfx(m.chooser===me?'card':'swoosh');
     else if(m.phase==='cards')sfx('swoosh');
-    else if(m.phase==='reveal'){sfx('swoosh');const w=m.reveal.winner;setTimeout(()=>sfx(!w?'skip':w===me?'gold':'hit'),650)}
+    else if(m.phase==='reveal'){sfx('swoosh');const w=m.reveal.winner;setTimeout(()=>sfx(!w?'skip':w===me?'gold':'hit'),400)}
     else if(m.phase==='champ')sfx(m.gw===me?'gold':'land');
     else if(m.phase==='end')sfx('fanfare');
   }else if(m.phase==='cards'&&m.players.filter(x=>x.played).length>p.players.filter(x=>x.played).length)sfx('click');
