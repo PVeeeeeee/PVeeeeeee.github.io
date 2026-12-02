@@ -194,7 +194,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 <script>
 const $=s=>document.querySelector(s);
 let API='',IMG=''; // preenchidos no boot, lendo o index do CineEscolhe
-const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=2.2,PAUSE_TB=3.5,SPIN_MS=5200; // PAUSE: segundos mostrando o vencedor da rodada // PER = rodadas (e cartas por jogador) em cada giro
+const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=1.5,PAUSE_TB=3.5,SPIN_MS=5200; // PAUSE: segundos mostrando o vencedor da rodada // PER = rodadas (e cartas por jogador) em cada giro
 const A={rating:{n:'Nota',i:'⭐',up:'melhor nota',dn:'pior nota'},year:{n:'Ano',i:'📅',up:'mais recente',dn:'mais antigo'},runtime:{n:'Duração',i:'⏱️',up:'mais longo',dn:'mais curto'},budget:{n:'Orçamento',i:'💰',up:'maior orçamento',dn:'menor orçamento'},revenue:{n:'Bilheteria',i:'🎟️',up:'maior bilheteria',dn:'menor bilheteria'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const show=id=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
