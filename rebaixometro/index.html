@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>Rebaixômetro 2026</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#162238;--line:#263650;--muted:#91a0b8;--text:#f4f7fc;--green:#55d69a;--yellow:#f3ca55;--red:#ff6672;--blue:#75a7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3151 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1500px;margin:auto;padding:24px 22px 48px}
+header{text-align:center;margin-bottom:20px}.eyebrow{color:var(--green);font-size:.72rem;font-weight:900;letter-spacing:.24em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:5px 0 2px;font-weight:950}.sub{color:var(--muted);font-size:.9rem}
+.countdown{margin:18px auto 24px;max-width:520px;padding:17px 20px;border:1px solid #395174;background:linear-gradient(135deg,#14243b,#101a2c);border-radius:18px;text-align:center;box-shadow:0 15px 45px #0005}
+.countdown .label{font-size:.72rem;letter-spacing:.18em;color:#b7c8e2;font-weight:800}.digits{font-variant-numeric:tabular-nums;font-size:clamp(2.3rem,6vw,3.8rem);font-weight:900;letter-spacing:.05em;margin:2px 0}.countdown small{color:var(--muted)}
+.section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;color:#aab9d0;font-weight:900;margin:0 0 12px}
+.key-section{max-width:1040px;margin:0 auto 22px}.key-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game{background:linear-gradient(145deg,#17243a,#101a2a);border:1px solid #30415d;border-radius:16px;padding:13px;min-width:0;box-shadow:0 8px 24px #0003}
+.game-top{height:22px;text-align:center;font-size:.78rem;color:#d4e1f5;font-weight:800;font-variant-numeric:tabular-nums}.game-top .clock{color:var(--green);font-size:.86rem}.game-top .state{color:var(--yellow);letter-spacing:.06em}
+.scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.team{display:flex;align-items:center;gap:9px;min-width:0}.team.away{flex-direction:row-reverse;text-align:right}.crest{width:42px;height:42px;object-fit:contain;flex:0 0 42px;background:#fff;border-radius:50%;padding:4px}.crest-fallback{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#263854;color:#dce8fb;font-weight:900;flex:0 0 42px}.team-name{font-weight:850;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.score{display:flex;align-items:center;gap:7px;font-size:1.55rem;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}.score .sep{color:#8090a9;font-size:1rem}.game-controls{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px}.control{border:1px solid #3b4e6d;color:#dce7f8;background:#1a2a43;border-radius:7px;padding:5px 9px;font-size:.7rem;font-weight:850}.control:hover{background:#2b4163}.control.active{background:#285c4c;border-color:#55d69a;color:#dffff0}.control.danger{border-color:#713c48;color:#ffb0b7}.score-edit{display:flex;justify-content:center;gap:8px;margin-top:9px;align-items:center}.score-edit label{font-size:.68rem;color:var(--muted)}.score-edit input{width:48px;background:#0a1220;border:1px solid #354762;border-radius:7px;color:white;text-align:center;padding:5px;font-weight:900}
+.layout{display:grid;grid-template-columns:minmax(245px, .82fr) minmax(530px,1.65fr);gap:18px;align-items:stretch}
+.side-panel,.table-panel{background:linear-gradient(160deg,#131f33,#0f1828);border:1px solid #2b3c57;border-radius:18px;padding:16px;min-height:550px}
+.side-panel{display:flex;flex-direction:column}.side-list{display:flex;flex-direction:column;gap:10px;overflow:auto}.side-panel .game{padding:10px;border-radius:12px}.side-panel .crest,.side-panel .crest-fallback{width:31px;height:31px;flex-basis:31px}.side-panel .team-name{font-size:.78rem}.side-panel .score{font-size:1.15rem}.side-panel .game-controls{margin-top:8px}.side-panel .control{font-size:.63rem;padding:4px 6px}.side-panel .score-edit input{width:39px}.side-panel .game-top{font-size:.7rem}
+.table-panel{padding:18px;display:flex;flex-direction:column}.table-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.table-heading h2{margin:0;font-size:1.25rem}.table-heading p{margin:4px 0 0;color:var(--muted);font-size:.76rem}.live-pill{border:1px solid #386a57;color:#7de0ae;background:#143326;border-radius:999px;padding:5px 9px;font-size:.65rem;font-weight:900;white-space:nowrap}
+.rank-list{display:flex;flex-direction:column;gap:10px}.rank{display:grid;grid-template-columns:minmax(105px, .8fr) minmax(100px,1fr) 74px;gap:10px;align-items:center;padding:12px 11px;border:1px solid #2b3c56;background:#152238;border-radius:12px}.rank-name{font-weight:900;font-size:.95rem}.rank-meta{font-size:.65rem;color:var(--muted);margin-top:3px}.bar{height:13px;background:#27364e;border-radius:99px;overflow:hidden}.bar>span{display:block;height:100%;width:0;border-radius:99px;transition:width .25s ease}.pct{text-align:right;font-size:1.2rem;font-weight:950;font-variant-numeric:tabular-nums}.risk-high .bar>span{background:linear-gradient(90deg,#c94453,#ff7781)}.risk-mid .bar>span{background:linear-gradient(90deg,#b77929,#f5cb59)}.risk-low .bar>span{background:linear-gradient(90deg,#21865d,#61dda2)}
+.notes{margin-top:auto;padding-top:15px;color:#9eacc1;font-size:.72rem;line-height:1.55}.notes strong{color:#d9e4f5}
+.info{margin:22px auto 0;max-width:1100px;border:1px solid #293b56;border-radius:16px;background:#101a2a;padding:18px 20px}.info h2{font-size:1rem;margin:0 0 8px}.info p,.info li{color:#aab8cd;font-size:.83rem;line-height:1.65}.info ul{padding-left:19px;margin:8px 0 0}
+.admin{margin:18px auto 0;max-width:1100px;border:1px dashed #3c5272;border-radius:14px;padding:13px 15px;background:#0e1726}.admin summary{font-weight:900;cursor:pointer;color:#b9c9e1}.admin-inner{padding-top:12px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}.admin button,.admin input{background:#1b2b44;border:1px solid #3b506e;border-radius:8px;color:white;padding:8px 10px}.admin .hint{font-size:.72rem;color:var(--muted);flex-basis:100%}.auth-status{font-size:.74rem;color:var(--yellow)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203653;border:1px solid #58759d;padding:10px 15px;border-radius:10px;box-shadow:0 10px 35px #0008;z-index:10;font-size:.8rem;display:none}
+footer{text-align:center;color:#6f7f98;font-size:.7rem;margin-top:24px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side-panel,.table-panel{min-height:0}.side-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.key-section{max-width:none}}
+@media(max-width:600px){.wrap{padding:17px 12px 34px}.key-games{grid-template-columns:1fr}.side-list{grid-template-columns:1fr}.rank{grid-template-columns:100px 1fr 66px;padding:10px 8px}.rank-name{font-size:.83rem}.pct{font-size:1.05rem}.table-panel,.side-panel{padding:12px}.scoreline{gap:5px}.team{gap:5px}.crest,.crest-fallback{width:34px;height:34px;flex-basis:34px}.team-name{font-size:.78rem}.score{font-size:1.3rem}.game{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">A reta final • temporada 2026</div>
+  <h1>REBAIXÔMETRO</h1>
+  <div class="sub">Acompanhe os jogos e a disputa contra o rebaixamento</div>
+</header>
+
+<section class="countdown" id="countdown">
+  <div class="label">A BOLA VAI ROLAR ÀS 21:30</div>
+  <div class="digits" id="countdownDigits">00:00:00</div>
+  <small id="countdownDate">Todos os jogos começam juntos</small>
+</section>
+
+<section class="key-section">
+  <div class="section-title">Jogos decisivos</div>
+  <div class="key-games" id="keyGames"></div>
+</section>
+
+<main class="layout">
+  <aside class="side-panel">
+    <div class="section-title">Demais jogos</div>
+    <div class="side-list" id="otherGames"></div>
+  </aside>
+  <section class="table-panel">
+    <div class="table-heading">
+      <div><h2>Probabilidade de rebaixamento</h2><p>Estimativa atualizada conforme os resultados</p></div>
+      <span class="live-pill" id="livePill">CENÁRIOS</span>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="notes">
+      <strong>Critérios especiais:</strong><br>
+      • Se o Grêmio vencer por pelo menos 3 gols de diferença, pode superar o Inter no saldo.<br>
+      • Se vencer por 2 gols, ou por 1 gol, o desempate pode depender dos cartões.<br>
+      <span id="probNote">As probabilidades são estimativas calculadas a partir dos cenários da tabela.</span>
+    </div>
+  </section>
+</main>
+
+<section class="info">
+  <h2>Como funciona o Rebaixômetro</h2>
+  <p>O painel reúne os jogos que influenciam a disputa contra o rebaixamento. Os placares e os relógios são atualizados durante as partidas, e a tabela mostra como cada combinação de resultados pode alterar a situação dos clubes.</p>
+  <ul>
+    <li>Antes das 21h30, uma contagem regressiva indica quanto falta para o início dos jogos.</li>
+    <li>Quando a contagem chega a zero, os relógios de todas as partidas começam automaticamente no minuto 0.</li>
+    <li>Durante os jogos, os placares e as etapas da partida são atualizados no painel.</li>
+    <li>As barras e porcentagens representam a chance estimada de cada clube terminar entre os rebaixados, considerando os cenários cadastrados.</li>
+  </ul>
+</section>
+
+<details class="admin" id="adminPanel">
+  <summary>Área do organizador</summary>
+  <div class="admin-inner">
+    <span class="auth-status" id="authStatus">Modo demonstração local — configure o Firebase para controle privado e sincronização pública.</span>
+    <button id="loginBtn">Entrar como organizador</button>
+    <button id="logoutBtn" hidden>Sair</button>
+    <button id="addGameBtn" hidden>Adicionar jogo</button>
+    <span class="hint">Somente a conta autorizada pode editar placares e relógios. Para habilitar o controle seguro em vários dispositivos, configure Firebase Authentication + Cloud Firestore conforme as instruções no código-fonte.</span>
+  </div>
+</details>
+<footer>REBAIXÔMETRO • Atualização de placares em tempo real</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ================= CONFIGURAÇÃO DO ORGANIZADOR =================
+   1) Crie um projeto Firebase, ative Authentication > Google e Cloud Firestore.
+   2) Cole abaixo os dados do app Web em firebaseConfig.
+   3) Depois do primeiro login, copie seu UID do Firebase Authentication
+      e cole em HOST_UID. O UID não é uma senha.
+   4) Publique as regras de segurança indicadas no fim deste arquivo.
+   5) Edite os jogos e escudos em INITIAL_STATE. Imagens podem ser URLs
+      públicas de escudos (PNG/SVG). Sem URL, aparecem iniciais.
+================================================================== */
+const firebaseConfig = {
+  apiKey: "COLE_SUA_API_KEY",
+  authDomain: "SEU-PROJETO.firebaseapp.com",
+  projectId: "SEU-PROJETO",
+  appId: "COLE_SEU_APP_ID"
+};
+const HOST_UID = "COLE_AQUI_SEU_UID";
+const FIREBASE_ENABLED = firebaseConfig.apiKey !== "COLE_SUA_API_KEY" &&
+                         firebaseConfig.projectId !== "SEU-PROJETO" &&
+                         HOST_UID !== "COLE_AQUI_SEU_UID";
+
+/* Jogos decisivos aparecem no topo. Os demais aparecem na coluna esquerda.
+   Ajuste nomes, escudos e confrontos para a sua rodada. */
+const INITIAL_STATE = {
+  kickoff: "21:30",
+  games: [
+    {id:"gremio-jogo", key:true, home:"Grêmio", away:"Adversário", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.372,D:0.4096,A:0.2184}},
+    {id:"inter-jogo", key:true, home:"Adversário", away:"Internacional", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.6426,D:0.2264,A:0.1310}},
+    {id:"botafogo-jogo", key:true, home:"Adversário", away:"Botafogo", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.4044,D:0.3811,A:0.2145}},
+    {id:"mirassol-jogo", key:true, home:"Mirassol", away:"Adversário", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
+    {id:"jogo-5", key:false, home:"Time 6", away:"Time 7", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
+    {id:"jogo-6", key:false, home:"Time 8", away:"Time 9", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
+    {id:"jogo-7", key:false, home:"Time 10", away:"Time 11", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}}
+  ],
+  scenarios: [
+    ["L","W","L","W",["Grêmio","Botafogo"]],["L","W","D","W",["Grêmio","Botafogo"]],
+    ["L","W","W","W",["Grêmio","Inter"]],["L","D","L","W",["Grêmio","Inter"]],
+    ["L","D","D","W",["Grêmio","Inter"]],["L","D","W","W",["Grêmio","Inter"]],
+    ["L","L","L","W",["Grêmio","Inter"]],["L","L","D","W",["Grêmio","Inter"]],
+    ["L","L","W","W",["Grêmio","Inter"]],["D","W","L","D",["Grêmio","Botafogo"]],
+    ["D","W","D","D",["Grêmio","Botafogo"]],["D","W","W","D",["Grêmio","Inter"]],
+    ["D","D","L","D",["Grêmio","Inter"]],["D","D","D","D",["Grêmio","Inter"]],
+    ["D","D","W","D",["Grêmio","Inter"]],["D","L","L","D",["Grêmio","Inter"]],
+    ["D","L","D","D",["Grêmio","Inter"]],["D","L","W","D",["Grêmio","Inter"]],
+    ["W","W","L","L",["Botafogo","Mirassol"]],["W","W","D","L",["Botafogo","Mirassol"]],
+    ["W","W","W","L",["Grêmio","Mirassol"]],["W","D","L","L",["Botafogo","Inter"]],
+    ["W","D","D","L",["Botafogo","Inter"]],["W","D","W","L",["Inter","Mirassol"]],
+    ["W","L","L","L",["Botafogo","Inter"]],["W","L","D","L",["Botafogo","Inter"]],
+    ["W","L","W","L",["Inter","Mirassol"]]
+  ]
+};
+
+/* Firebase / autenticação */
+let app=null, auth=null, db=null, isHost=false, remoteReady=false, unsubscribe=null;
+let state=structuredClone(INITIAL_STATE), localMode=!FIREBASE_ENABLED, writeQueue=Promise.resolve();
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
+function canEdit(){return !FIREBASE_ENABLED || isHost}
+function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initials(name){return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
+function crestHTML(name,url){return url?`<img class="crest" src="${safeText(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'crest-fallback',textContent:'${safeText(initials(name))}'}))">`:`<span class="crest-fallback">${safeText(initials(name))}</span>`}
+function fmtClock(sec){sec=Math.max(0,Math.floor(sec));return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`}
+function elapsed(game){
+  if(game.phase==="half")return 0;
+  if(game.phase==="second")return 45*60;
+  if(game.phase==="interval"||game.phase==="ended"||game.phase==="zero")return null;
+  if(game.phase==="firstRunning")return Math.floor((Date.now()-(game.startedAt||Date.now()))/1000);
+  if(game.phase==="secondRunning")return 45*60+Math.floor((Date.now()-(game.startedAt||Date.now()))/1000);
+  return null;
+}
+function clockLabel(g){
+  if(g.phase==="zero")return `<span class="state">00:00</span>`;
+  if(g.phase==="half")return `<span class="state">1º TEMPO • 00:00</span>`;
+  if(g.phase==="firstRunning")return `<span class="clock" data-clock="${g.id}">${fmtClock(elapsed(g))}</span>`;
+  if(g.phase==="interval")return `<span class="state">INTERVALO</span>`;
+  if(g.phase==="second")return `<span class="state">2º TEMPO • 45:00</span>`;
+  if(g.phase==="secondRunning")return `<span class="clock" data-clock="${g.id}">${fmtClock(elapsed(g))}</span>`;
+  if(g.phase==="ended")return `<span class="state">ENCERRADO</span>`;
+  return `<span class="state">00:00</span>`;
+}
+function gameHTML(g){
+ const controls=canEdit()?`<div class="game-controls">
+ <button class="control ${g.phase==="zero"?"active":""}" data-action="zero" data-id="${g.id}">ZERO</button>
+ <button class="control" data-action="first" data-id="${g.id}">1T</button>
+ <button class="control" data-action="interval" data-id="${g.id}">INTERVALO</button>
+ <button class="control" data-action="second" data-id="${g.id}">2T</button>
+ <button class="control danger" data-action="end" data-id="${g.id}">ENCERRAR</button></div>
+ <div class="score-edit"><label>PLACAR</label><input aria-label="Gols ${safeText(g.home)}" type="number" min="0" max="30" value="${g.hg}" data-score="hg" data-id="${g.id}"><b>×</b><input aria-label="Gols ${safeText(g.away)}" type="number" min="0" max="30" value="${g.ag}" data-score="ag" data-id="${g.id}"></div>`:"";
+ return `<article class="game" data-game="${g.id}">
+ <div class="game-top">${clockLabel(g)}</div>
+ <div class="scoreline">
+ <div class="team">${crestHTML(g.home,g.homeCrest)}<span class="team-name">${safeText(g.home)}</span></div>
+ <div class="score"><span>${g.hg}</span><span class="sep">×</span><span>${g.ag}</span></div>
+ <div class="team away"><span class="team-name">${safeText(g.away)}</span>${crestHTML(g.away,g.awayCrest)}</div>
+ </div>${controls}</article>`;
+}
+function renderGames(){
+ $("keyGames").innerHTML=state.games.filter(g=>g.key).map(gameHTML).join("");
+ $("otherGames").innerHTML=state.games.filter(g=>!g.key).map(gameHTML).join("");
+}
+function outcomeFor(g){
+ if(g.hg>g.ag)return "H"; if(g.hg<g.ag)return "A"; return "D";
+}
+/* Ajusta as chances pré-jogo ao placar e ao tempo decorrido.
+   O fator de atualização é intencionalmente moderado: placar/tempo alteram
+   os pesos, mas não tratam um gol de vantagem como vitória garantida. */
+function liveOdds(g){
+ const base=g.base||{H:1/3,D:1/3,A:1/3};
+ const phase=g.phase||"zero";
+ if(phase==="ended"){const o=outcomeFor(g);return {H:o==="H"?1:0,D:o==="D"?1:0,A:o==="A"?1:0}}
+ let minute=0;
+ if(phase==="firstRunning")minute=Math.min(45,Math.max(0,(elapsed(g)||0)/60));
+ if(["interval","second","secondRunning"].includes(phase))minute=45;
+ if(phase==="secondRunning")minute=Math.min(90,45+(elapsed(g)-2700)/60);
+ const progress=Math.min(1,minute/90);
+ const diff=g.hg-g.ag;
+ const strength=Math.max(.35,1-progress*.65);
+ let raw={H:base.H*Math.exp(diff*1.05*strength),D:base.D*Math.exp(-Math.abs(diff)*.42*strength),A:base.A*Math.exp(-diff*1.05*strength)};
+ if(diff===0)raw={...base};
+ if(phase==="zero"||phase==="half"||phase==="firstRunning"||phase==="interval"||phase==="second"||phase==="secondRunning"){
+   // Ao avançar o relógio, reduz a incerteza dos resultados incompatíveis com o placar.
+   if(diff>0){raw.H*=1+progress*1.5;raw.A*=Math.max(.12,1-progress*.82);raw.D*=Math.max(.25,1-progress*.35)}
+   if(diff<0){raw.A*=1+progress*1.5;raw.H*=Math.max(.12,1-progress*.82);raw.D*=Math.max(.25,1-progress*.35)}
+ }
+ const total=raw.H+raw.D+raw.A;return {H:raw.H/total,D:raw.D/total,A:raw.A/total};
+}
+function scenarioProbabilities(){
+ // A tabela original considera 4 resultados: Grêmio, Inter, Botafogo e Mirassol.
+ const clubs=["Grêmio","Inter","Botafogo","Mirassol"];
+ const mapping={
+  "Grêmio":{game:"gremio-jogo",side:"H"},
+  "Mirassol":{game:"mirassol-jogo",side:"H"},
+  "Inter":{game:"inter-jogo",side:"A"},
+  "Botafogo":{game:"botafogo-jogo",side:"A"}
+ };
+ const probs={};
+ for(const c of clubs){const m=mapping[c],g=state.games.find(x=>x.id===m.game);probs[c]=g?liveOdds(g):{H:1/3,D:1/3,A:1/3}}
+ const total={};clubs.forEach(c=>total[c]=0);let sum=0;
+ for(const row of state.scenarios){
+  const [g,i,b,m,drop]=row,outs=[g,i,b,m];
+  let weight=1;
+  outs.forEach((o,index)=>{const club=clubs[index],side=mapping[club].side,pr=probs[club];const key=o==="W"?side:o==="L"?(side==="H"?"A":"H"):"D";weight*=pr[key]||0});
+  sum+=weight;drop.forEach(c=>total[c]+=weight);
+ }
+ return Object.fromEntries(clubs.map(c=>[c,sum?total[c]/sum:0]));
+}
+function renderRanks(){
+ const ps=scenarioProbabilities();
+ const order=["Inter","Grêmio","Botafogo","Mirassol"];
+ $("rankList").innerHTML=order.map(c=>{
+  const v=ps[c]*100,cls=v>=60?"risk-high":v>=25?"risk-mid":"risk-low";
+  return `<div class="rank ${cls}"><div><div class="rank-name">${c}</div><div class="rank-meta">${v.toFixed(1).replace(".",",")}% de risco</div></div><div class="bar"><span style="width:${v.toFixed(2)}%"></span></div><div class="pct">${v.toFixed(1).replace(".",",")}%</div></div>`;
+ }).join("");
+ $("livePill").textContent=state.games.some(g=>g.phase==="firstRunning"||g.phase==="secondRunning")?"AO VIVO":"CENÁRIOS";
+}
+function render(){renderGames();renderRanks();updateCountdown()}
+function mutateGame(id,fn){
+ if(!canEdit())return toast("Somente o organizador pode editar.");
+ const g=state.games.find(x=>x.id===id);if(!g)return;fn(g);persist();render();
+}
+function setPhase(id,action){
+ mutateGame(id,g=>{
+  if(action==="zero"){g.phase="zero";delete g.startedAt}
+  if(action==="first"){g.phase="firstRunning";g.startedAt=Date.now()}
+  if(action==="interval"){g.phase="interval";delete g.startedAt}
+  if(action==="second"){g.phase="secondRunning";g.startedAt=Date.now()}
+  if(action==="end"){g.phase="ended";delete g.startedAt}
+ });
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-action]");if(b)setPhase(b.dataset.id,b.dataset.action);
+});
+document.addEventListener("change",e=>{
+ const el=e.target.closest("[data-score]");if(!el)return;
+ mutateGame(el.dataset.id,g=>{g[el.dataset.score]=Math.max(0,Math.min(30,Number(el.value)||0))});
+});
+async function persist(){
+ if(!FIREBASE_ENABLED||!db||!isHost){localStorage.setItem("rebaixometro-state",JSON.stringify(state));return}
+ writeQueue=writeQueue.then(()=>setDoc(doc(db,"rebaixometro","rodada"),state)).catch(err=>{console.error(err);toast("Falha ao sincronizar. Verifique a conexão.")});
+ await writeQueue;
+}
+function startKickoff(){
+ const now=new Date(),[hh,mm]=state.kickoff.split(":").map(Number),target=new Date(now);target.setHours(hh,mm,0,0);
+ if(now>=target && !sessionStorage.getItem("autoKickoffDone")){
+  state.games.forEach(g=>{if(g.phase==="zero"||g.phase==="half"){g.phase="firstRunning";g.startedAt=target.getTime()}});
+  sessionStorage.setItem("autoKickoffDone","1");persist();
+ }
+}
+function updateCountdown(){
+ const now=new Date(),[hh,mm]=state.kickoff.split(":").map(Number),target=new Date(now);target.setHours(hh,mm,0,0);
+ const diff=target-now;
+ if(diff>0){$("countdown").hidden=false;const s=Math.floor(diff/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;$("countdownDigits").textContent=[h,m,sec].map(x=>String(x).padStart(2,"0")).join(":")}
+ else{$("countdown").hidden=true;startKickoff()}
+ state.games.forEach(g=>{const el=document.querySelector(`[data-clock="${g.id}"]`);if(el)el.textContent=fmtClock(elapsed(g))});
+}
+setInterval(()=>{updateCountdown();renderRanks()},1000);
+
+/* Arranque e sincronização */
+function setupFirebase(){
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,user=>{
+  isHost=!!user&&user.uid===HOST_UID;
+  $("authStatus").textContent=user?(isHost?"Organizador autenticado. Você pode editar.":"Visitante conectado. Edição bloqueada."):"Visualização pública. Faça login para administrar.";
+  $("loginBtn").hidden=!!user;$("logoutBtn").hidden=!user;$("addGameBtn").hidden=!isHost;
+  render();
+ });
+ unsubscribe=onSnapshot(doc(db,"rebaixometro","rodada"),snap=>{
+  if(snap.exists()){state=snap.data();remoteReady=true;render()}
+  else if(isHost){setDoc(doc(db,"rebaixometro","rodada"),state)}
+ },err=>{console.error(err);toast("Não foi possível carregar a rodada.")});
+ $("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){toast("Não foi possível entrar: "+e.message)}};
+ $("logoutBtn").onclick=()=>signOut(auth);
+ $("addGameBtn").onclick=()=>{const home=prompt("Nome do mandante:");if(!home)return;const away=prompt("Nome do visitante:");if(!away)return;state.games.push({id:"game-"+Date.now(),key:false,home,away,homeCrest:"",awayCrest:"",hg:0,ag:0,phase:"zero",base:{H:.34,D:.32,A:.34}});persist();render()};
+}
+if(FIREBASE_ENABLED){setupFirebase()}
+else{
+ const saved=localStorage.getItem("rebaixometro-state");
+ if(saved){try{const parsed=JSON.parse(saved);if(parsed.games?.length)state=parsed}catch{}}
+ $("authStatus").textContent="Modo demonstração local. Edições ficam neste navegador; não há sincronização pública.";
+ $("loginBtn").hidden=true;
+ $("adminPanel").open=true;
+}
+render();updateCountdown();
+</script>
+
+<!-- REGRAS DO CLOUD FIRESTORE (Firebase Console > Firestore > Rules)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rebaixometro/rodada {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == "COLE_AQUI_SEU_UID";
+    }
+  }
+}
+-->
+</body>
+</html>
