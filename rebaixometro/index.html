@@ -1,341 +1,796 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<title>Rebaixômetro 2026</title>
+<meta name="theme-color" content="#060b16">
+<title>Rebaixômetro 2026 · Série A ao vivo</title>
+<meta name="description" content="Acompanhe ao vivo a disputa contra o rebaixamento na última rodada do Brasileirão Série A 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b16'/%3E%3Cpath d='M10 44a22 22 0 0 1 44 0' fill='none' stroke='%23ef4444' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M32 44l10-16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080d18;--panel:#111a2b;--panel2:#162238;--line:#263650;--muted:#91a0b8;--text:#f4f7fc;--green:#55d69a;--yellow:#f3ca55;--red:#ff6672;--blue:#75a7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3151 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1500px;margin:auto;padding:24px 22px 48px}
-header{text-align:center;margin-bottom:20px}.eyebrow{color:var(--green);font-size:.72rem;font-weight:900;letter-spacing:.24em;text-transform:uppercase}
-h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:5px 0 2px;font-weight:950}.sub{color:var(--muted);font-size:.9rem}
-.countdown{margin:18px auto 24px;max-width:520px;padding:17px 20px;border:1px solid #395174;background:linear-gradient(135deg,#14243b,#101a2c);border-radius:18px;text-align:center;box-shadow:0 15px 45px #0005}
-.countdown .label{font-size:.72rem;letter-spacing:.18em;color:#b7c8e2;font-weight:800}.digits{font-variant-numeric:tabular-nums;font-size:clamp(2.3rem,6vw,3.8rem);font-weight:900;letter-spacing:.05em;margin:2px 0}.countdown small{color:var(--muted)}
-.section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;color:#aab9d0;font-weight:900;margin:0 0 12px}
-.key-section{max-width:1040px;margin:0 auto 22px}.key-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.game{background:linear-gradient(145deg,#17243a,#101a2a);border:1px solid #30415d;border-radius:16px;padding:13px;min-width:0;box-shadow:0 8px 24px #0003}
-.game-top{height:22px;text-align:center;font-size:.78rem;color:#d4e1f5;font-weight:800;font-variant-numeric:tabular-nums}.game-top .clock{color:var(--green);font-size:.86rem}.game-top .state{color:var(--yellow);letter-spacing:.06em}
-.scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.team{display:flex;align-items:center;gap:9px;min-width:0}.team.away{flex-direction:row-reverse;text-align:right}.crest{width:42px;height:42px;object-fit:contain;flex:0 0 42px;background:#fff;border-radius:50%;padding:4px}.crest-fallback{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#263854;color:#dce8fb;font-weight:900;flex:0 0 42px}.team-name{font-weight:850;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.score{display:flex;align-items:center;gap:7px;font-size:1.55rem;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}.score .sep{color:#8090a9;font-size:1rem}.game-controls{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px}.control{border:1px solid #3b4e6d;color:#dce7f8;background:#1a2a43;border-radius:7px;padding:5px 9px;font-size:.7rem;font-weight:850}.control:hover{background:#2b4163}.control.active{background:#285c4c;border-color:#55d69a;color:#dffff0}.control.danger{border-color:#713c48;color:#ffb0b7}.score-edit{display:flex;justify-content:center;gap:8px;margin-top:9px;align-items:center}.score-edit label{font-size:.68rem;color:var(--muted)}.score-edit input{width:48px;background:#0a1220;border:1px solid #354762;border-radius:7px;color:white;text-align:center;padding:5px;font-weight:900}
-.layout{display:grid;grid-template-columns:minmax(245px, .82fr) minmax(530px,1.65fr);gap:18px;align-items:stretch}
-.side-panel,.table-panel{background:linear-gradient(160deg,#131f33,#0f1828);border:1px solid #2b3c57;border-radius:18px;padding:16px;min-height:550px}
-.side-panel{display:flex;flex-direction:column}.side-list{display:flex;flex-direction:column;gap:10px;overflow:auto}.side-panel .game{padding:10px;border-radius:12px}.side-panel .crest,.side-panel .crest-fallback{width:31px;height:31px;flex-basis:31px}.side-panel .team-name{font-size:.78rem}.side-panel .score{font-size:1.15rem}.side-panel .game-controls{margin-top:8px}.side-panel .control{font-size:.63rem;padding:4px 6px}.side-panel .score-edit input{width:39px}.side-panel .game-top{font-size:.7rem}
-.table-panel{padding:18px;display:flex;flex-direction:column}.table-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.table-heading h2{margin:0;font-size:1.25rem}.table-heading p{margin:4px 0 0;color:var(--muted);font-size:.76rem}.live-pill{border:1px solid #386a57;color:#7de0ae;background:#143326;border-radius:999px;padding:5px 9px;font-size:.65rem;font-weight:900;white-space:nowrap}
-.rank-list{display:flex;flex-direction:column;gap:10px}.rank{display:grid;grid-template-columns:minmax(105px, .8fr) minmax(100px,1fr) 74px;gap:10px;align-items:center;padding:12px 11px;border:1px solid #2b3c56;background:#152238;border-radius:12px}.rank-name{font-weight:900;font-size:.95rem}.rank-meta{font-size:.65rem;color:var(--muted);margin-top:3px}.bar{height:13px;background:#27364e;border-radius:99px;overflow:hidden}.bar>span{display:block;height:100%;width:0;border-radius:99px;transition:width .25s ease}.pct{text-align:right;font-size:1.2rem;font-weight:950;font-variant-numeric:tabular-nums}.risk-high .bar>span{background:linear-gradient(90deg,#c94453,#ff7781)}.risk-mid .bar>span{background:linear-gradient(90deg,#b77929,#f5cb59)}.risk-low .bar>span{background:linear-gradient(90deg,#21865d,#61dda2)}
-.notes{margin-top:auto;padding-top:15px;color:#9eacc1;font-size:.72rem;line-height:1.55}.notes strong{color:#d9e4f5}
-.info{margin:22px auto 0;max-width:1100px;border:1px solid #293b56;border-radius:16px;background:#101a2a;padding:18px 20px}.info h2{font-size:1rem;margin:0 0 8px}.info p,.info li{color:#aab8cd;font-size:.83rem;line-height:1.65}.info ul{padding-left:19px;margin:8px 0 0}
-.admin{margin:18px auto 0;max-width:1100px;border:1px dashed #3c5272;border-radius:14px;padding:13px 15px;background:#0e1726}.admin summary{font-weight:900;cursor:pointer;color:#b9c9e1}.admin-inner{padding-top:12px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}.admin button,.admin input{background:#1b2b44;border:1px solid #3b506e;border-radius:8px;color:white;padding:8px 10px}.admin .hint{font-size:.72rem;color:var(--muted);flex-basis:100%}.auth-status{font-size:.74rem;color:var(--yellow)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203653;border:1px solid #58759d;padding:10px 15px;border-radius:10px;box-shadow:0 10px 35px #0008;z-index:10;font-size:.8rem;display:none}
-footer{text-align:center;color:#6f7f98;font-size:.7rem;margin-top:24px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.side-panel,.table-panel{min-height:0}.side-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.key-section{max-width:none}}
-@media(max-width:600px){.wrap{padding:17px 12px 34px}.key-games{grid-template-columns:1fr}.side-list{grid-template-columns:1fr}.rank{grid-template-columns:100px 1fr 66px;padding:10px 8px}.rank-name{font-size:.83rem}.pct{font-size:1.05rem}.table-panel,.side-panel{padding:12px}.scoreline{gap:5px}.team{gap:5px}.crest,.crest-fallback{width:34px;height:34px;flex-basis:34px}.team-name{font-size:.78rem}.score{font-size:1.3rem}.game{padding:10px}}
+:root{
+  --bg:#060b16; --bg2:#0a1325; --panel:#0e1729; --card:#121f38; --card2:#16253f; --line:#223357;
+  --text:#eaf1ff; --muted:#8fa3c8; --dim:#5f7299;
+  --green:#22c55e; --yellow:#fbbf24; --red:#ef4444; --accent:#38bdf8;
+  --disp:"Barlow Condensed","Arial Narrow",Impact,system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#12234a 0,transparent 70%),var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;min-height:100vh;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1480px;margin:0 auto;padding:0 16px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:46px;height:46px;flex:none}
+.brand h1{margin:0;font-family:var(--disp);font-weight:800;font-size:clamp(30px,5vw,46px);letter-spacing:.04em;line-height:1}
+.brand h1 em{font-style:normal;color:var(--red)}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.countdown{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 18px}
+.countdown[hidden]{display:none}
+.cd-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;line-height:1.2;max-width:110px}
+.cd-digits{font-family:var(--disp);font-weight:700;font-size:clamp(34px,6vw,50px);line-height:1;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.cd-digits small{font-size:.38em;color:var(--muted);margin:0 8px 0 2px;font-weight:600}
+.statuspill{display:none;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.1em;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.statuspill.on{display:inline-flex}
+.statuspill i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:pulse 1.6s infinite}
+.statuspill.done i{background:var(--muted);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+
+/* admin bar */
+.adminbar{position:sticky;top:0;z-index:30;background:#1b1330;border-bottom:1px solid #4b2f8a;padding:8px 16px;display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+body.is-admin .adminbar{display:flex}
+.adminbar b{color:#c4b5fd}
+.adminbar .sp{flex:1}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#04101f;border-color:var(--accent)}
+.btn.danger:hover{border-color:var(--red);color:#fecaca}
+.localbanner{background:#3b2a05;color:#fde68a;text-align:center;font-size:13px;padding:6px 12px;border-bottom:1px solid #78530c}
+
+/* matches */
+.sectionlabel{font-family:var(--disp);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-size:15px;margin:6px 0 10px;display:flex;align-items:center;gap:10px}
+.sectionlabel::after{content:"";height:1px;background:var(--line);flex:1}
+.featured{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:22px}
+.featured .match{flex:1 1 280px;max-width:360px}
+.match{container-type:inline-size;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;position:relative;overflow:hidden}
+.match::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--line)}
+.match.live::before{background:linear-gradient(90deg,var(--red),#f97316)}
+.match.done::before{background:var(--dim)}
+.mclock{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--disp);font-weight:700;min-height:34px}
+.mclock .clk{font-size:clamp(22px,9cqi,30px);letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1}
+.mclock .clk.word{font-size:clamp(17px,7cqi,22px);letter-spacing:.14em;color:var(--yellow)}
+.mclock .clk.word.fin{color:var(--muted)}
+.mclock .extra{font-size:16px;color:var(--yellow);font-variant-numeric:tabular-nums}
+.mclock .dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.match.live .dot{background:var(--red);animation:pulse 1.6s infinite}
+.mclock .phase{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:2px 7px;border:1px solid var(--line);border-radius:999px}
+.mteams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.crest{width:clamp(38px,19cqi,68px);height:clamp(38px,19cqi,68px);object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;text-align:center}
+.nm{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(13px,5.2cqi,19px);line-height:1.05;overflow-wrap:normal;word-break:normal;hyphens:none}
+.sc{display:flex;align-items:center;gap:clamp(4px,2cqi,10px);font-family:var(--disp);font-weight:800;font-size:clamp(40px,17cqi,62px);line-height:1;font-variant-numeric:tabular-nums}
+.sc i{font-style:normal;color:var(--dim);font-size:.55em;font-weight:600}
+.sc b{display:inline-block;min-width:.6em;text-align:center}
+.match.goal .sc{animation:goal 1.4s ease-out}
+@keyframes goal{0%{transform:scale(1.25);color:var(--yellow)}100%{transform:scale(1)}}
+.match.compact{padding:9px 12px 11px}
+.match.compact .mclock{min-height:26px}
+.match.compact .crest{width:clamp(30px,13cqi,44px);height:clamp(30px,13cqi,44px)}
+.match.compact .sc{font-size:clamp(34px,13cqi,48px)}
+.match.compact .mteams{margin-top:4px}
+.match.compact .nm{font-size:clamp(13px,4.4cqi,17px)}
+.match.compact .names{margin-top:2px}
+.match.compact .mteams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+
+/* admin controls on card */
+.ctl{display:none;margin-top:12px;padding-top:10px;border-top:1px dashed #4b2f8a;gap:8px;flex-direction:column}
+body.is-admin .ctl{display:flex}
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.phases button{background:#1b1330;border:1px solid #4b2f8a;border-radius:7px;padding:6px 2px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.phases button.on{background:#7c3aed;border-color:#a78bfa}
+.phases button:hover{border-color:#a78bfa}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{display:flex;align-items:center;justify-content:center;gap:4px}
+.g button{width:32px;height:32px;border-radius:8px;background:#1b1330;border:1px solid #4b2f8a;font-weight:800;font-size:18px;line-height:1}
+.g input{width:46px;height:32px;text-align:center;background:var(--bg);color:var(--text);border:1px solid #4b2f8a;border-radius:8px;font:700 16px var(--body)}
+
+/* board */
+.board{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:18px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;min-width:0}
+.panel h2{font-family:var(--disp);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;font-size:22px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel h2 span{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;text-transform:none}
+.others{display:flex;flex-direction:column;gap:10px;flex:1}
+.others .match{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+.meter{background:linear-gradient(180deg,#101c33,var(--panel));border-color:#2a4170}
+.rows{display:flex;flex-direction:column;gap:8px;flex:1}
+.row{flex:1 1 0;min-height:68px;max-height:132px;display:grid;grid-template-columns:34px 54px minmax(0,1fr) 136px;align-items:center;gap:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:6px 14px;position:relative}
+.row[hidden]{display:none}
+.rk{font-family:var(--disp);font-weight:800;font-size:28px;color:var(--dim);text-align:center}
+.row .crest{width:46px;height:46px}
+.rinfo{min-width:0}
+.rname{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rname b{font-family:var(--disp);font-weight:700;font-size:clamp(20px,2.4vw,27px);text-transform:uppercase;letter-spacing:.04em;line-height:1.1}
+.rname small{color:var(--muted);font-size:12px}
+.bar{height:14px;border-radius:999px;background:#0a1222;margin-top:7px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--green);transition:width .9s cubic-bezier(.2,.8,.2,1),background .5s}
+.pct{font-family:var(--disp);font-weight:800;font-size:clamp(30px,3.4vw,42px);white-space:nowrap;text-align:right;line-height:1;font-variant-numeric:tabular-nums;transition:color .5s}
+.pct small{display:block;font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.1em;margin-top:3px;white-space:nowrap}
+.row.low .bar i{background:var(--green)} .row.low .pct{color:var(--green)}
+.row.mid .bar i{background:var(--yellow)} .row.mid .pct{color:var(--yellow)}
+.row.high .bar i{background:var(--red)} .row.high .pct{color:var(--red)}
+.meterfoot{margin-top:10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.meterfoot b{color:var(--text)}
+
+/* about */
+.about{margin:30px 0 10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px clamp(16px,4vw,36px)}
+.about h2{font-family:var(--disp);font-weight:800;font-size:clamp(28px,4vw,38px);letter-spacing:.04em;margin:0 0 16px}
+.about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 30px}
+.about h3{margin:0 0 4px;font-size:15px;color:var(--accent);font-weight:700}
+.about p{margin:0;color:#cbd8f2;font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:#cbd8f2}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.legend .lg::before{background:var(--green)} .legend .ly::before{background:var(--yellow)} .legend .lr::before{background:var(--red)}
+.notice{margin-top:18px;padding:12px 14px;border-radius:12px;background:#0a1222;border:1px solid var(--line);color:var(--muted);font-size:13px}
+details.method{margin-top:14px;color:var(--muted);font-size:13px}
+details.method summary{cursor:pointer;color:var(--text);font-weight:600}
+details.method ul{padding-left:20px;margin:8px 0}
+details.method a{color:var(--accent)}
+footer{padding:22px 0 40px;color:var(--dim);font-size:12px;text-align:center}
+footer a,footer button{color:var(--dim);background:none;border:0;text-decoration:underline;font-size:12px;padding:0}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:min(94vw,820px);width:100%}
+dialog::backdrop{background:rgba(2,6,15,.75)}
+dialog h3{margin:0 0 12px;font-family:var(--disp);font-size:26px;letter-spacing:.05em}
+dialog label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+dialog input[type=email],dialog input[type=password]{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.dlgfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:#fca5a5;font-size:13px;margin-top:8px;min-height:1em}
+.dtable{width:100%;border-collapse:collapse;font-size:13px}
+.dtable th,.dtable td{padding:3px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05)}
+.dtable td:first-child,.dtable th:first-child{text-align:left}
+.dtable input{width:58px;padding:4px;text-align:center;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;font:inherit}
+.dscroll{max-height:56vh;overflow:auto;margin-top:6px}
+.dlgtabs{display:flex;gap:6px}
+.dlgtabs .btn.on{background:var(--accent);color:#04101f}
+
+@media (max-width:980px){
+  .board{grid-template-columns:1fr}
+  .meter{order:-1}
+  .others{flex:none}
+  .row{grid-template-columns:22px 38px minmax(0,1fr) 98px;gap:8px;padding:6px 10px}
+  .row .crest{width:38px;height:38px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 10px}
+  .countdown{width:100%;justify-content:center}
+  .row{max-height:none;min-height:74px}
+  .rk{font-size:20px}
+  .rname b{font-size:18px}
+  .pct{font-size:30px}
+  .pct small{font-size:9px;letter-spacing:.04em}
+  .row{grid-template-columns:18px 34px minmax(0,1fr) 106px;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="eyebrow">A reta final • temporada 2026</div>
-  <h1>REBAIXÔMETRO</h1>
-  <div class="sub">Acompanhe os jogos e a disputa contra o rebaixamento</div>
-</header>
 
-<section class="countdown" id="countdown">
-  <div class="label">A BOLA VAI ROLAR ÀS 21:30</div>
-  <div class="digits" id="countdownDigits">00:00:00</div>
-  <small id="countdownDate">Todos os jogos começam juntos</small>
-</section>
+<div id="localBanner" class="localbanner" hidden>MODO LOCAL DE DEMONSTRAÇÃO: o Firebase ainda não foi configurado. Alterações ficam apenas neste navegador.</div>
 
-<section class="key-section">
-  <div class="section-title">Jogos decisivos</div>
-  <div class="key-games" id="keyGames"></div>
-</section>
-
-<main class="layout">
-  <aside class="side-panel">
-    <div class="section-title">Demais jogos</div>
-    <div class="side-list" id="otherGames"></div>
-  </aside>
-  <section class="table-panel">
-    <div class="table-heading">
-      <div><h2>Probabilidade de rebaixamento</h2><p>Estimativa atualizada conforme os resultados</p></div>
-      <span class="live-pill" id="livePill">CENÁRIOS</span>
-    </div>
-    <div class="rank-list" id="rankList"></div>
-    <div class="notes">
-      <strong>Critérios especiais:</strong><br>
-      • Se o Grêmio vencer por pelo menos 3 gols de diferença, pode superar o Inter no saldo.<br>
-      • Se vencer por 2 gols, ou por 1 gol, o desempate pode depender dos cartões.<br>
-      <span id="probNote">As probabilidades são estimativas calculadas a partir dos cenários da tabela.</span>
-    </div>
-  </section>
-</main>
-
-<section class="info">
-  <h2>Como funciona o Rebaixômetro</h2>
-  <p>O painel reúne os jogos que influenciam a disputa contra o rebaixamento. Os placares e os relógios são atualizados durante as partidas, e a tabela mostra como cada combinação de resultados pode alterar a situação dos clubes.</p>
-  <ul>
-    <li>Antes das 21h30, uma contagem regressiva indica quanto falta para o início dos jogos.</li>
-    <li>Quando a contagem chega a zero, os relógios de todas as partidas começam automaticamente no minuto 0.</li>
-    <li>Durante os jogos, os placares e as etapas da partida são atualizados no painel.</li>
-    <li>As barras e porcentagens representam a chance estimada de cada clube terminar entre os rebaixados, considerando os cenários cadastrados.</li>
-  </ul>
-</section>
-
-<details class="admin" id="adminPanel">
-  <summary>Área do organizador</summary>
-  <div class="admin-inner">
-    <span class="auth-status" id="authStatus">Modo demonstração local — configure o Firebase para controle privado e sincronização pública.</span>
-    <button id="loginBtn">Entrar como organizador</button>
-    <button id="logoutBtn" hidden>Sair</button>
-    <button id="addGameBtn" hidden>Adicionar jogo</button>
-    <span class="hint">Somente a conta autorizada pode editar placares e relógios. Para habilitar o controle seguro em vários dispositivos, configure Firebase Authentication + Cloud Firestore conforme as instruções no código-fonte.</span>
-  </div>
-</details>
-<footer>REBAIXÔMETRO • Atualização de placares em tempo real</footer>
+<div class="adminbar" id="adminBar">
+  <b>Modo organizador</b><span id="adminWho" style="color:var(--muted)"></span>
+  <span class="sp"></span>
+  <button class="btn" id="btnData">Classificação e probabilidades</button>
+  <button class="btn danger" id="btnReset">Reiniciar rodada</button>
+  <button class="btn" id="btnLogout">Sair</button>
 </div>
-<div class="toast" id="toast"></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0e1729" stroke="#223357"/><path d="M10 44a22 22 0 0 1 44 0" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="20 100"/><path d="M10 44a22 22 0 0 1 44 0" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 22 18 100"/><path d="M10 44a22 22 0 0 1 44 0" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 42 30 100"/><path d="M32 44l11-17" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="44" r="4.5" fill="#fff"/></svg>
+      <div><h1>REBAIXÔMETRO <em>2026</em></h1><p>Brasileirão Série A · 38ª rodada</p></div>
+    </div>
+    <div class="countdown" id="countdown" aria-live="off">
+      <div class="cd-label">A bola rola em<br><span id="kickLabel">02/12 · 21h30</span></div>
+      <div class="cd-digits"><span id="cdH">--</span><small>h</small><span id="cdM">--</span><small>min</small><span id="cdS">--</span><small>s</small></div>
+    </div>
+    <div class="statuspill" id="statusPill"><i></i><span id="statusTxt">AO VIVO</span></div>
+  </header>
 
-/* ================= CONFIGURAÇÃO DO ORGANIZADOR =================
-   1) Crie um projeto Firebase, ative Authentication > Google e Cloud Firestore.
-   2) Cole abaixo os dados do app Web em firebaseConfig.
-   3) Depois do primeiro login, copie seu UID do Firebase Authentication
-      e cole em HOST_UID. O UID não é uma senha.
-   4) Publique as regras de segurança indicadas no fim deste arquivo.
-   5) Edite os jogos e escudos em INITIAL_STATE. Imagens podem ser URLs
-      públicas de escudos (PNG/SVG). Sem URL, aparecem iniciais.
-================================================================== */
-const firebaseConfig = {
-  apiKey: "COLE_SUA_API_KEY",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  appId: "COLE_SEU_APP_ID"
-};
-const HOST_UID = "COLE_AQUI_SEU_UID";
-const FIREBASE_ENABLED = firebaseConfig.apiKey !== "COLE_SUA_API_KEY" &&
-                         firebaseConfig.projectId !== "SEU-PROJETO" &&
-                         HOST_UID !== "COLE_AQUI_SEU_UID";
+  <main>
+    <div class="sectionlabel">Jogos decisivos</div>
+    <section class="featured" id="featured"></section>
 
-/* Jogos decisivos aparecem no topo. Os demais aparecem na coluna esquerda.
-   Ajuste nomes, escudos e confrontos para a sua rodada. */
-const INITIAL_STATE = {
-  kickoff: "21:30",
-  games: [
-    {id:"gremio-jogo", key:true, home:"Grêmio", away:"Adversário", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.372,D:0.4096,A:0.2184}},
-    {id:"inter-jogo", key:true, home:"Adversário", away:"Internacional", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.6426,D:0.2264,A:0.1310}},
-    {id:"botafogo-jogo", key:true, home:"Adversário", away:"Botafogo", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:0.4044,D:0.3811,A:0.2145}},
-    {id:"mirassol-jogo", key:true, home:"Mirassol", away:"Adversário", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
-    {id:"jogo-5", key:false, home:"Time 6", away:"Time 7", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
-    {id:"jogo-6", key:false, home:"Time 8", away:"Time 9", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}},
-    {id:"jogo-7", key:false, home:"Time 10", away:"Time 11", homeCrest:"", awayCrest:"", hg:0, ag:0, phase:"zero", base:{H:.34,D:.32,A:.34}}
-  ],
-  scenarios: [
-    ["L","W","L","W",["Grêmio","Botafogo"]],["L","W","D","W",["Grêmio","Botafogo"]],
-    ["L","W","W","W",["Grêmio","Inter"]],["L","D","L","W",["Grêmio","Inter"]],
-    ["L","D","D","W",["Grêmio","Inter"]],["L","D","W","W",["Grêmio","Inter"]],
-    ["L","L","L","W",["Grêmio","Inter"]],["L","L","D","W",["Grêmio","Inter"]],
-    ["L","L","W","W",["Grêmio","Inter"]],["D","W","L","D",["Grêmio","Botafogo"]],
-    ["D","W","D","D",["Grêmio","Botafogo"]],["D","W","W","D",["Grêmio","Inter"]],
-    ["D","D","L","D",["Grêmio","Inter"]],["D","D","D","D",["Grêmio","Inter"]],
-    ["D","D","W","D",["Grêmio","Inter"]],["D","L","L","D",["Grêmio","Inter"]],
-    ["D","L","D","D",["Grêmio","Inter"]],["D","L","W","D",["Grêmio","Inter"]],
-    ["W","W","L","L",["Botafogo","Mirassol"]],["W","W","D","L",["Botafogo","Mirassol"]],
-    ["W","W","W","L",["Grêmio","Mirassol"]],["W","D","L","L",["Botafogo","Inter"]],
-    ["W","D","D","L",["Botafogo","Inter"]],["W","D","W","L",["Inter","Mirassol"]],
-    ["W","L","L","L",["Botafogo","Inter"]],["W","L","D","L",["Botafogo","Inter"]],
-    ["W","L","W","L",["Inter","Mirassol"]]
-  ]
-};
+    <section class="board">
+      <aside class="panel" id="othersPanel">
+        <h2>Demais jogos <span>Simultâneos</span></h2>
+        <div class="others" id="others"></div>
+      </aside>
+      <section class="panel meter" id="meterPanel">
+        <h2>Rebaixômetro <span>Chance de terminar entre os 4 últimos</span></h2>
+        <div class="rows" id="rows"></div>
+        <div class="meterfoot"><span id="meterNote">Calculando…</span><span id="meterStamp"></span></div>
+      </section>
+    </section>
 
-/* Firebase / autenticação */
-let app=null, auth=null, db=null, isHost=false, remoteReady=false, unsubscribe=null;
-let state=structuredClone(INITIAL_STATE), localMode=!FIREBASE_ENABLED, writeQueue=Promise.resolve();
-const $=id=>document.getElementById(id);
-function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
-function canEdit(){return !FIREBASE_ENABLED || isHost}
-function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function initials(name){return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
-function crestHTML(name,url){return url?`<img class="crest" src="${safeText(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'crest-fallback',textContent:'${safeText(initials(name))}'}))">`:`<span class="crest-fallback">${safeText(initials(name))}</span>`}
-function fmtClock(sec){sec=Math.max(0,Math.floor(sec));return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`}
-function elapsed(game){
-  if(game.phase==="half")return 0;
-  if(game.phase==="second")return 45*60;
-  if(game.phase==="interval"||game.phase==="ended"||game.phase==="zero")return null;
-  if(game.phase==="firstRunning")return Math.floor((Date.now()-(game.startedAt||Date.now()))/1000);
-  if(game.phase==="secondRunning")return 45*60+Math.floor((Date.now()-(game.startedAt||Date.now()))/1000);
-  return null;
-}
-function clockLabel(g){
-  if(g.phase==="zero")return `<span class="state">00:00</span>`;
-  if(g.phase==="half")return `<span class="state">1º TEMPO • 00:00</span>`;
-  if(g.phase==="firstRunning")return `<span class="clock" data-clock="${g.id}">${fmtClock(elapsed(g))}</span>`;
-  if(g.phase==="interval")return `<span class="state">INTERVALO</span>`;
-  if(g.phase==="second")return `<span class="state">2º TEMPO • 45:00</span>`;
-  if(g.phase==="secondRunning")return `<span class="clock" data-clock="${g.id}">${fmtClock(elapsed(g))}</span>`;
-  if(g.phase==="ended")return `<span class="state">ENCERRADO</span>`;
-  return `<span class="state">00:00</span>`;
-}
-function gameHTML(g){
- const controls=canEdit()?`<div class="game-controls">
- <button class="control ${g.phase==="zero"?"active":""}" data-action="zero" data-id="${g.id}">ZERO</button>
- <button class="control" data-action="first" data-id="${g.id}">1T</button>
- <button class="control" data-action="interval" data-id="${g.id}">INTERVALO</button>
- <button class="control" data-action="second" data-id="${g.id}">2T</button>
- <button class="control danger" data-action="end" data-id="${g.id}">ENCERRAR</button></div>
- <div class="score-edit"><label>PLACAR</label><input aria-label="Gols ${safeText(g.home)}" type="number" min="0" max="30" value="${g.hg}" data-score="hg" data-id="${g.id}"><b>×</b><input aria-label="Gols ${safeText(g.away)}" type="number" min="0" max="30" value="${g.ag}" data-score="ag" data-id="${g.id}"></div>`:"";
- return `<article class="game" data-game="${g.id}">
- <div class="game-top">${clockLabel(g)}</div>
- <div class="scoreline">
- <div class="team">${crestHTML(g.home,g.homeCrest)}<span class="team-name">${safeText(g.home)}</span></div>
- <div class="score"><span>${g.hg}</span><span class="sep">×</span><span>${g.ag}</span></div>
- <div class="team away"><span class="team-name">${safeText(g.away)}</span>${crestHTML(g.away,g.awayCrest)}</div>
- </div>${controls}</article>`;
-}
-function renderGames(){
- $("keyGames").innerHTML=state.games.filter(g=>g.key).map(gameHTML).join("");
- $("otherGames").innerHTML=state.games.filter(g=>!g.key).map(gameHTML).join("");
-}
-function outcomeFor(g){
- if(g.hg>g.ag)return "H"; if(g.hg<g.ag)return "A"; return "D";
-}
-/* Ajusta as chances pré-jogo ao placar e ao tempo decorrido.
-   O fator de atualização é intencionalmente moderado: placar/tempo alteram
-   os pesos, mas não tratam um gol de vantagem como vitória garantida. */
-function liveOdds(g){
- const base=g.base||{H:1/3,D:1/3,A:1/3};
- const phase=g.phase||"zero";
- if(phase==="ended"){const o=outcomeFor(g);return {H:o==="H"?1:0,D:o==="D"?1:0,A:o==="A"?1:0}}
- let minute=0;
- if(phase==="firstRunning")minute=Math.min(45,Math.max(0,(elapsed(g)||0)/60));
- if(["interval","second","secondRunning"].includes(phase))minute=45;
- if(phase==="secondRunning")minute=Math.min(90,45+(elapsed(g)-2700)/60);
- const progress=Math.min(1,minute/90);
- const diff=g.hg-g.ag;
- const strength=Math.max(.35,1-progress*.65);
- let raw={H:base.H*Math.exp(diff*1.05*strength),D:base.D*Math.exp(-Math.abs(diff)*.42*strength),A:base.A*Math.exp(-diff*1.05*strength)};
- if(diff===0)raw={...base};
- if(phase==="zero"||phase==="half"||phase==="firstRunning"||phase==="interval"||phase==="second"||phase==="secondRunning"){
-   // Ao avançar o relógio, reduz a incerteza dos resultados incompatíveis com o placar.
-   if(diff>0){raw.H*=1+progress*1.5;raw.A*=Math.max(.12,1-progress*.82);raw.D*=Math.max(.25,1-progress*.35)}
-   if(diff<0){raw.A*=1+progress*1.5;raw.H*=Math.max(.12,1-progress*.82);raw.D*=Math.max(.25,1-progress*.35)}
- }
- const total=raw.H+raw.D+raw.A;return {H:raw.H/total,D:raw.D/total,A:raw.A/total};
-}
-function scenarioProbabilities(){
- // A tabela original considera 4 resultados: Grêmio, Inter, Botafogo e Mirassol.
- const clubs=["Grêmio","Inter","Botafogo","Mirassol"];
- const mapping={
-  "Grêmio":{game:"gremio-jogo",side:"H"},
-  "Mirassol":{game:"mirassol-jogo",side:"H"},
-  "Inter":{game:"inter-jogo",side:"A"},
-  "Botafogo":{game:"botafogo-jogo",side:"A"}
- };
- const probs={};
- for(const c of clubs){const m=mapping[c],g=state.games.find(x=>x.id===m.game);probs[c]=g?liveOdds(g):{H:1/3,D:1/3,A:1/3}}
- const total={};clubs.forEach(c=>total[c]=0);let sum=0;
- for(const row of state.scenarios){
-  const [g,i,b,m,drop]=row,outs=[g,i,b,m];
-  let weight=1;
-  outs.forEach((o,index)=>{const club=clubs[index],side=mapping[club].side,pr=probs[club];const key=o==="W"?side:o==="L"?(side==="H"?"A":"H"):"D";weight*=pr[key]||0});
-  sum+=weight;drop.forEach(c=>total[c]+=weight);
- }
- return Object.fromEntries(clubs.map(c=>[c,sum?total[c]/sum:0]));
-}
-function renderRanks(){
- const ps=scenarioProbabilities();
- const order=["Inter","Grêmio","Botafogo","Mirassol"];
- $("rankList").innerHTML=order.map(c=>{
-  const v=ps[c]*100,cls=v>=60?"risk-high":v>=25?"risk-mid":"risk-low";
-  return `<div class="rank ${cls}"><div><div class="rank-name">${c}</div><div class="rank-meta">${v.toFixed(1).replace(".",",")}% de risco</div></div><div class="bar"><span style="width:${v.toFixed(2)}%"></span></div><div class="pct">${v.toFixed(1).replace(".",",")}%</div></div>`;
- }).join("");
- $("livePill").textContent=state.games.some(g=>g.phase==="firstRunning"||g.phase==="secondRunning")?"AO VIVO":"CENÁRIOS";
-}
-function render(){renderGames();renderRanks();updateCountdown()}
-function mutateGame(id,fn){
- if(!canEdit())return toast("Somente o organizador pode editar.");
- const g=state.games.find(x=>x.id===id);if(!g)return;fn(g);persist();render();
-}
-function setPhase(id,action){
- mutateGame(id,g=>{
-  if(action==="zero"){g.phase="zero";delete g.startedAt}
-  if(action==="first"){g.phase="firstRunning";g.startedAt=Date.now()}
-  if(action==="interval"){g.phase="interval";delete g.startedAt}
-  if(action==="second"){g.phase="secondRunning";g.startedAt=Date.now()}
-  if(action==="end"){g.phase="ended";delete g.startedAt}
- });
-}
-document.addEventListener("click",e=>{
- const b=e.target.closest("[data-action]");if(b)setPhase(b.dataset.id,b.dataset.action);
-});
-document.addEventListener("change",e=>{
- const el=e.target.closest("[data-score]");if(!el)return;
- mutateGame(el.dataset.id,g=>{g[el.dataset.score]=Math.max(0,Math.min(30,Number(el.value)||0))});
-});
-async function persist(){
- if(!FIREBASE_ENABLED||!db||!isHost){localStorage.setItem("rebaixometro-state",JSON.stringify(state));return}
- writeQueue=writeQueue.then(()=>setDoc(doc(db,"rebaixometro","rodada"),state)).catch(err=>{console.error(err);toast("Falha ao sincronizar. Verifique a conexão.")});
- await writeQueue;
-}
-function startKickoff(){
- const now=new Date(),[hh,mm]=state.kickoff.split(":").map(Number),target=new Date(now);target.setHours(hh,mm,0,0);
- if(now>=target && !sessionStorage.getItem("autoKickoffDone")){
-  state.games.forEach(g=>{if(g.phase==="zero"||g.phase==="half"){g.phase="firstRunning";g.startedAt=target.getTime()}});
-  sessionStorage.setItem("autoKickoffDone","1");persist();
- }
-}
-function updateCountdown(){
- const now=new Date(),[hh,mm]=state.kickoff.split(":").map(Number),target=new Date(now);target.setHours(hh,mm,0,0);
- const diff=target-now;
- if(diff>0){$("countdown").hidden=false;const s=Math.floor(diff/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;$("countdownDigits").textContent=[h,m,sec].map(x=>String(x).padStart(2,"0")).join(":")}
- else{$("countdown").hidden=true;startKickoff()}
- state.games.forEach(g=>{const el=document.querySelector(`[data-clock="${g.id}"]`);if(el)el.textContent=fmtClock(elapsed(g))});
-}
-setInterval(()=>{updateCountdown();renderRanks()},1000);
+    <section class="about" id="como">
+      <h2>Como funciona o Rebaixômetro?</h2>
+      <div class="cols">
+        <div><h3>O que é acompanhado</h3><p>Na última rodada do Brasileirão Série A 2026, quatro clubes caem para a Série B. O Rebaixômetro mostra, em tempo real, qual a chance de cada time terminar o campeonato entre os quatro últimos colocados.</p></div>
+        <div><h3>Quais jogos influenciam</h3><p>Todos os dez jogos da rodada. Os confrontos em destaque envolvem os clubes mais ameaçados, mas até uma partida de times já fora de perigo pode mexer na briga: o resultado de um adversário muda a pontuação e os critérios de desempate.</p></div>
+        <div><h3>Placares e cronômetros</h3><p>Todos os jogos começam juntos, às 21h30 (horário de Brasília). Cada cartão tem seu próprio relógio, e o organizador atualiza gols, intervalo, segundo tempo e fim de jogo. Todo mundo vê a mudança na hora, sem precisar recarregar a página.</p></div>
+        <div><h3>O que significam as porcentagens</h3><p>Imagine a parte restante da rodada acontecendo cem vezes. Se um clube aparece com 35%, ele terminou rebaixado em cerca de 35 dessas 100 situações. Não é uma previsão de que vai cair, e sim uma medida de risco.</p></div>
+        <div><h3>Como o jogo muda as chances</h3><p>Um gol pode alterar tudo em segundos. O mesmo placar pesa pouco no começo da partida e muito perto do fim, porque sobra menos tempo para reagir. Saldo de gols e número de vitórias entram no desempate e também contam.</p></div>
+        <div><h3>Cores da barra</h3><p>Verde indica risco baixo, amarelo indica risco intermediário e vermelho indica risco elevado. A tabela está sempre ordenada do maior para o menor risco.</p></div>
+      </div>
+      <div class="legend"><span class="lg">Risco baixo (até 20%)</span><span class="ly">Risco intermediário (20% a 60%)</span><span class="lr">Risco elevado (acima de 60%)</span></div>
+      <div class="notice"><b>Importante:</b> as porcentagens são estimativas próprias do Rebaixômetro, calculadas a partir das probabilidades pré-jogo divulgadas pelo projeto Probabilidades no Futebol (UFMG). Não são números oficiais da UFMG, da CBF nem de qualquer clube.</div>
+      <details class="method">
+        <summary>Metodologia e fontes</summary>
+        <ul>
+          <li><b>Probabilidades pré-jogo</b> de vitória, empate e derrota de cada partida: projeto Probabilidades no Futebol, Departamento de Matemática da UFMG.</li>
+          <li><b>Do 1×2 aos gols:</b> para cada jogo, o sistema encontra as médias de gols (distribuição de Poisson) que reproduzem essas três probabilidades.</li>
+          <li><b>Ao vivo:</b> parte do placar atual e simula apenas os gols do tempo que ainda falta, com as médias proporcionais ao tempo restante. Não há multiplicadores arbitrários, mas o modelo é simples e <u>não foi calibrado com dados históricos</u>: não considera cartões, escalações nem o efeito do placar sobre o comportamento das equipes.</li>
+          <li><b>Simulação de Monte Carlo:</b> <span id="mcN">120.000</span> simulações dos dez jogos; em cada uma é montada a classificação final e contados os rebaixamentos.</li>
+          <li><b>Desempate:</b> pontos, vitórias, saldo de gols, gols marcados. Confronto direto e critérios disciplinares só entram quando os dados estão carregados; persistindo o empate total, o sistema sorteia.</li>
+          <li><b>Classificação de partida:</b> <span id="stdNote">após a 37ª rodada</span>.</li>
+        </ul>
+        <p>Fontes: <a href="https://www.mat.ufmg.br/futebol/rebaixamento_seriea/" target="_blank" rel="noopener">UFMG · rebaixamento</a> · <a href="https://www.mat.ufmg.br/futebol/tabela-da-proxima-rodada_seriea/" target="_blank" rel="noopener">UFMG · próxima rodada</a> · <a href="https://www.mat.ufmg.br/futebol/matematica/" target="_blank" rel="noopener">UFMG · metodologia</a></p>
+      </details>
+    </section>
+  </main>
 
-/* Arranque e sincronização */
-function setupFirebase(){
- app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
- onAuthStateChanged(auth,user=>{
-  isHost=!!user&&user.uid===HOST_UID;
-  $("authStatus").textContent=user?(isHost?"Organizador autenticado. Você pode editar.":"Visitante conectado. Edição bloqueada."):"Visualização pública. Faça login para administrar.";
-  $("loginBtn").hidden=!!user;$("logoutBtn").hidden=!user;$("addGameBtn").hidden=!isHost;
-  render();
- });
- unsubscribe=onSnapshot(doc(db,"rebaixometro","rodada"),snap=>{
-  if(snap.exists()){state=snap.data();remoteReady=true;render()}
-  else if(isHost){setDoc(doc(db,"rebaixometro","rodada"),state)}
- },err=>{console.error(err);toast("Não foi possível carregar a rodada.")});
- $("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){toast("Não foi possível entrar: "+e.message)}};
- $("logoutBtn").onclick=()=>signOut(auth);
- $("addGameBtn").onclick=()=>{const home=prompt("Nome do mandante:");if(!home)return;const away=prompt("Nome do visitante:");if(!away)return;state.games.push({id:"game-"+Date.now(),key:false,home,away,homeCrest:"",awayCrest:"",hg:0,ag:0,phase:"zero",base:{H:.34,D:.32,A:.34}});persist();render()};
-}
-if(FIREBASE_ENABLED){setupFirebase()}
-else{
- const saved=localStorage.getItem("rebaixometro-state");
- if(saved){try{const parsed=JSON.parse(saved);if(parsed.games?.length)state=parsed}catch{}}
- $("authStatus").textContent="Modo demonstração local. Edições ficam neste navegador; não há sincronização pública.";
- $("loginBtn").hidden=true;
- $("adminPanel").open=true;
-}
-render();updateCountdown();
-</script>
+  <footer>Rebaixômetro 2026 · projeto independente, sem vínculo com CBF, UFMG ou clubes · <button id="btnAdmin">Área do organizador</button></footer>
+</div>
 
-<!-- REGRAS DO CLOUD FIRESTORE (Firebase Console > Firestore > Rules)
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /rebaixometro/rodada {
-      allow read: if true;
-      allow write: if request.auth != null
-        && request.auth.uid == "COLE_AQUI_SEU_UID";
-    }
+<dialog id="dlgLogin">
+  <h3>Área do organizador</h3>
+  <p style="margin:0;color:var(--muted);font-size:14px">Acesso restrito. Entre com a conta autorizada.</p>
+  <div class="dlgfoot" style="justify-content:flex-start"><button class="btn primary" id="btnGoogle">Entrar com Google</button></div>
+  <form id="formEmail" autocomplete="on">
+    <label for="lgEmail">ou e-mail</label><input id="lgEmail" type="email" autocomplete="username" required>
+    <label for="lgPass">Senha</label><input id="lgPass" type="password" autocomplete="current-password" required>
+    <div class="err" id="lgErr"></div>
+    <div class="dlgfoot"><button type="button" class="btn" id="lgCancel">Fechar</button><button class="btn primary" type="submit">Entrar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgData">
+  <h3>Classificação e probabilidades</h3>
+  <div class="dlgtabs"><button class="btn on" data-tab="std">Classificação (após a 37ª)</button><button class="btn" data-tab="prob">Probabilidades pré-jogo</button></div>
+  <div class="dscroll"><div id="tabStd"></div><div id="tabProb" hidden></div></div>
+  <div class="err" id="dtErr"></div>
+  <div class="dlgfoot"><button class="btn" id="dtRestore">Restaurar padrão</button><button class="btn" id="dtCancel">Cancelar</button><button class="btn primary" id="dtSave">Salvar</button></div>
+</dialog>
+
+<!-- ============ NÚCLEO (funções puras: modelo, relógio, simulação) ============ -->
+<script id="core">
+/* Ajusta médias de gols (Poisson independentes) para reproduzir P(casa), P(empate), P(fora). */
+function fitLambda(pH, pD, pA){
+  var s = pH + pD + pA; pH /= s; pD /= s; pA /= s;
+  var K = 13;
+  function err(lh, la){
+    var ph = [], pa = [], e1 = Math.exp(-lh), e2 = Math.exp(-la), i;
+    ph[0] = e1; pa[0] = e2;
+    for (i = 1; i < K; i++){ ph[i] = ph[i-1]*lh/i; pa[i] = pa[i-1]*la/i; }
+    var H = 0, D = 0, cum = 0;
+    for (i = 0; i < K; i++){ H += ph[i]*cum; D += ph[i]*pa[i]; cum += pa[i]; }
+    var dh = H - pH, dd = D - pD;
+    return dh*dh + dd*dd;
+  }
+  var best = [1, 1], be = 9, a, b, e;
+  for (a = 0.10; a <= 3.5; a += 0.05) for (b = 0.05; b <= 3.0; b += 0.05){ e = err(a, b); if (e < be){ be = e; best = [a, b]; } }
+  var c0 = best[0], c1 = best[1];
+  for (a = c0 - 0.06; a <= c0 + 0.06; a += 0.004) for (b = c1 - 0.06; b <= c1 + 0.06; b += 0.004){
+    if (a <= 0.02 || b <= 0.02) continue;
+    e = err(a, b); if (e < be){ be = e; best = [a, b]; }
+  }
+  return { lh: best[0], la: best[1], err: Math.sqrt(be) };
+}
+
+/* Segundos de relógio da partida (st = estado salvo). now/kick em ms. */
+function clockSeconds(st, now, kick){
+  switch (st.phase){
+    case 'zero': return 0;
+    case 'ht': return 2700;
+    case 'ft': return st.frozen || 0;
+    case '1t': return Math.max(0, (now - st.t0) / 1000);
+    case '2t': return Math.max(2700, (now - st.t0) / 1000);
+    default: return now >= kick ? (now - kick) / 1000 : 0; /* auto */
   }
 }
--->
+function isRunning(st, now, kick){
+  if (st.phase === '1t' || st.phase === '2t') return true;
+  if (st.phase === 'auto') return now >= kick;
+  return false;
+}
+/* Fração do jogo que ainda falta (0..1), quantizada em minutos inteiros para que todos os visitantes vejam o mesmo número. */
+function remainingFraction(st, now, kick){
+  if (st.phase === 'ft') return 0;
+  var s = clockSeconds(st, now, kick), el;
+  if (st.phase === 'ht') el = 45;
+  else if (st.phase === '2t') el = Math.min(Math.max(s/60, 45), 90);
+  else el = Math.min(s/60, 45);
+  el = Math.floor(el);
+  var rem = 90 - el;
+  if (isRunning(st, now, kick) && rem < 1) rem = 1; /* acréscimos */
+  return rem / 90;
+}
+function fmtClock(s, phase){
+  if (phase === 'ht') return { main: 'INTERVALO', extra: '', word: true };
+  if (phase === 'ft') return { main: 'ENCERRADO', extra: '', word: true, fin: true };
+  var lim = (phase === '2t') ? 5400 : 2700, extra = '', t = s;
+  if (s > lim){ t = lim; var x = Math.floor(s - lim); extra = '+' + Math.floor(x/60) + ':' + String(x%60).padStart(2, '0'); }
+  t = Math.floor(t);
+  return { main: String(Math.floor(t/60)).padStart(2, '0') + ':' + String(t%60).padStart(2, '0'), extra: extra };
+}
+
+/* Monte Carlo. Função autônoma: também é enviada a um Web Worker via toString(). */
+function simulate(inp){
+  var teams = inp.teams, matches = inp.matches, n = inp.n, slots = inp.slots, T = teams.length, M = matches.length;
+  var a = inp.seed >>> 0;
+  function rnd(){ a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  var K = 14, cd = [], i, j, k;
+  function mk(lam){ var c = [], p = Math.exp(-lam), s = 0, q; for (q = 0; q < K; q++){ s += p; c.push(s); p = p * lam / (q + 1); } return c; }
+  for (i = 0; i < M; i++) cd.push([mk(matches[i].lh * matches[i].rem), mk(matches[i].la * matches[i].rem)]);
+  function draw(c){ var u = rnd(), q; for (q = 0; q < K; q++) if (u < c[q]) return q; return K; }
+  var cnt = new Float64Array(T), pts = new Int32Array(T), win = new Int32Array(T), gf = new Int32Array(T), gc = new Int32Array(T);
+  var key = new Float64Array(T), card = new Float64Array(T), r = new Float64Array(T), ord = new Int32Array(T);
+  for (i = 0; i < T; i++) card[i] = (teams[i].cv || 0) * 1000 + (teams[i].ca || 0);
+  for (var sim = 0; sim < n; sim++){
+    for (i = 0; i < T; i++){ pts[i] = teams[i].p; win[i] = teams[i].v; gf[i] = teams[i].gf; gc[i] = teams[i].gc; }
+    for (i = 0; i < M; i++){
+      var m = matches[i], gh = m.hs + draw(cd[i][0]), ga = m.as + draw(cd[i][1]), h = m.h, v = m.a;
+      gf[h] += gh; gc[h] += ga; gf[v] += ga; gc[v] += gh;
+      if (gh > ga){ pts[h] += 3; win[h]++; } else if (gh < ga){ pts[v] += 3; win[v]++; } else { pts[h]++; pts[v]++; }
+    }
+    for (i = 0; i < T; i++){ key[i] = ((pts[i]*100 + win[i])*1000 + (gf[i] - gc[i] + 500))*10000 + gf[i]; r[i] = rnd(); }
+    for (i = 0; i < T; i++){
+      var x = i;
+      for (j = i - 1; j >= 0; j--){
+        var y = ord[j], better;
+        if (key[x] !== key[y]) better = key[x] > key[y];
+        else if (card[x] !== card[y]) better = card[x] < card[y];
+        else better = r[x] > r[y];
+        if (!better) break;
+        ord[j + 1] = y;
+      }
+      ord[j + 1] = x;
+    }
+    for (k = T - slots; k < T; k++) cnt[ord[k]]++;
+  }
+  var out = [];
+  for (i = 0; i < T; i++) out.push(cnt[i] / n * 100);
+  return out;
+}
+</script>
+
+<!-- ============ APLICAÇÃO ============ -->
+<script type="module" id="app">
+/* ───────────── CONFIGURAÇÃO ───────────── */
+/* Cole aqui a configuração do seu app web do Firebase (Console > Configurações do projeto > Seus apps).
+   Enquanto apiKey estiver vazia, o site roda em MODO LOCAL de demonstração. */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const FIREBASE_VERSION = "10.14.1";
+const KICKOFF_ISO = "2026-12-02T21:30:00-03:00";   /* America/Sao_Paulo (UTC-3, sem horário de verão) */
+const SLOTS = 4;                                    /* vagas de rebaixamento */
+const SIMS = 120000;                                /* simulações por cálculo */
+const CREST_FORMATS = ["svg", "png"];               /* escudos: escudos/<id>.svg, depois .png, depois escudo gerado */
+
+/* ───────────── DADOS ───────────── */
+const TEAMS = [
+  { id:"flamengo",     nome:"Flamengo",            curto:"Flamengo",    sg:"FLA", cor:["#c8102e","#111111"] },
+  { id:"palmeiras",    nome:"Palmeiras",           curto:"Palmeiras",   sg:"PAL", cor:["#006437","#ffffff"] },
+  { id:"cruzeiro",     nome:"Cruzeiro",            curto:"Cruzeiro",    sg:"CRU", cor:["#0b3fa8","#ffffff"] },
+  { id:"fluminense",   nome:"Fluminense",          curto:"Fluminense",  sg:"FLU", cor:["#7a0c2e","#ffffff"] },
+  { id:"athletico",    nome:"Athletico-PR",        curto:"Athletico-PR",sg:"CAP", cor:["#c8102e","#111111"] },
+  { id:"bahia",        nome:"Bahia",               curto:"Bahia",       sg:"BAH", cor:["#1146a6","#ffffff"] },
+  { id:"santos",       nome:"Santos",              curto:"Santos",      sg:"SAN", cor:["#ffffff","#111111"] },
+  { id:"atletico-mg",  nome:"Atlético-MG",         curto:"Atlético-MG", sg:"CAM", cor:["#111111","#ffffff"] },
+  { id:"bragantino",   nome:"Red Bull Bragantino", curto:"Bragantino",  sg:"RBB", cor:["#ffffff","#d4122a"] },
+  { id:"vasco",        nome:"Vasco",               curto:"Vasco",       sg:"VAS", cor:["#111111","#ffffff"] },
+  { id:"saopaulo",     nome:"São Paulo",           curto:"São Paulo",   sg:"SAO", cor:["#d4122a","#ffffff"] },
+  { id:"coritiba",     nome:"Coritiba",            curto:"Coritiba",    sg:"CFC", cor:["#0b7a3b","#ffffff"] },
+  { id:"corinthians",  nome:"Corinthians",         curto:"Corinthians", sg:"COR", cor:["#111111","#ffffff"] },
+  { id:"mirassol",     nome:"Mirassol",            curto:"Mirassol",    sg:"MIR", cor:["#f5c400","#0b7a3b"] },
+  { id:"vitoria",      nome:"Vitória",             curto:"Vitória",     sg:"VIT", cor:["#c8102e","#111111"] },
+  { id:"botafogo",     nome:"Botafogo",            curto:"Botafogo",    sg:"BOT", cor:["#111111","#ffffff"] },
+  { id:"internacional",nome:"Internacional",       curto:"Internacional",sg:"INT",cor:["#d4122a","#ffffff"] },
+  { id:"gremio",       nome:"Grêmio",              curto:"Grêmio",      sg:"GRE", cor:["#1d6fb8","#ffffff"] },
+  { id:"remo",         nome:"Remo",                curto:"Remo",        sg:"REM", cor:["#0a2a6b","#ffffff"] },
+  { id:"chapecoense",  nome:"Chapecoense",         curto:"Chapecoense", sg:"CHA", cor:["#0b7a3b","#ffffff"] }
+];
+const TEAM = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+
+/* Classificação após a 37ª rodada (p=pontos, v=vitórias, gf/gc=gols pró/contra, cv/ca=cartões vermelhos/amarelos, se conhecidos).
+   Fonte secundária consolidada em 02/12/2026 — CONFERIR com a tabela oficial da CBF antes de publicar. */
+const DEFAULT_STANDINGS = {
+  "flamengo":{p:81,v:24,gf:76,gc:33}, "palmeiras":{p:74,v:21,gf:64,gc:29}, "cruzeiro":{p:69,v:21,gf:60,gc:50},
+  "fluminense":{p:63,v:18,gf:57,gc:43}, "athletico":{p:57,v:16,gf:56,gc:50}, "bahia":{p:57,v:15,gf:52,gc:47},
+  "santos":{p:53,v:14,gf:54,gc:53}, "atletico-mg":{p:52,v:14,gf:45,gc:43}, "bragantino":{p:50,v:14,gf:46,gc:42},
+  "vasco":{p:50,v:14,gf:49,gc:52}, "saopaulo":{p:48,v:13,gf:43,gc:42}, "coritiba":{p:46,v:12,gf:43,gc:54},
+  "corinthians":{p:44,v:11,gf:44,gc:44}, "mirassol":{p:44,v:11,gf:42,gc:49}, "vitoria":{p:44,v:12,gf:44,gc:57},
+  "botafogo":{p:43,v:11,gf:48,gc:60}, "internacional":{p:41,v:10,gf:42,gc:49}, "gremio":{p:41,v:10,gf:41,gc:50},
+  "remo":{p:32,v:7,gf:42,gc:64}, "chapecoense":{p:24,v:5,gf:37,gc:74}
+};
+/* Jogos da 38ª rodada; probs = [vitória mandante, empate, vitória visitante] em %, UFMG (conforme especificação). */
+const MATCHES = [
+  { id:"gre-mir", h:"gremio",     a:"mirassol",      featured:true,  probs:[37.20,40.96,21.84] },
+  { id:"cru-int", h:"cruzeiro",   a:"internacional", featured:true,  probs:[64.26,22.64,13.10] },
+  { id:"san-bot", h:"santos",     a:"botafogo",      featured:true,  probs:[40.44,38.11,21.45] },
+  { id:"rem-cor", h:"remo",       a:"corinthians",   featured:true,  probs:[32.28,41.08,26.65] },
+  { id:"fla-cha", h:"flamengo",   a:"chapecoense",   featured:false, probs:[71.85,19.97,8.19] },
+  { id:"vas-vit", h:"vasco",      a:"vitoria",       featured:false, probs:[46.14,29.04,24.82] },
+  { id:"pal-cor", h:"palmeiras",  a:"coritiba",      featured:false, probs:[41.85,39.53,18.62] },
+  { id:"rbb-flu", h:"bragantino", a:"fluminense",    featured:false, probs:[39.63,30.14,30.22] },
+  { id:"cap-sao", h:"athletico",  a:"saopaulo",      featured:false, probs:[35.06,44.84,20.10] },
+  { id:"bah-cam", h:"bahia",      a:"atletico-mg",   featured:false, probs:[37.14,38.94,23.92] }
+];
+const DEFAULT_MATCH = () => ({ hs:0, as:0, phase:"auto", t0:null, frozen:0 });
+const PHASES = [["zero","ZERO"],["1t","1T"],["ht","INTERVALO"],["2t","2T"],["ft","ENCERRAR"]];
+const PHASE_LABEL = { auto:"", zero:"PRÉ-JOGO", "1t":"1º TEMPO", ht:"INTERVALO", "2t":"2º TEMPO", ft:"ENCERRADO" };
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LOCAL = !FIREBASE_CONFIG.apiKey;
+let KICK = Date.parse(KICKOFF_ISO);
+if (LOCAL){ const k = new URLSearchParams(location.search).get("kickoff"); if (k && !isNaN(Date.parse(k))) KICK = Date.parse(k); } /* só para ensaio em modo local */
+
+/* ───────────── RELÓGIO SINCRONIZADO ───────────── */
+let clockOffset = 0;
+const now = () => Date.now() + clockOffset;
+async function syncClock(){
+  if (location.protocol === "file:") return;
+  let best = null;
+  for (let i = 0; i < 3; i++){
+    try{
+      const t1 = Date.now();
+      const res = await fetch(location.pathname + "?_t=" + t1 + i, { method:"HEAD", cache:"no-store" });
+      const t2 = Date.now(), d = Date.parse(res.headers.get("date") || "");
+      if (!isNaN(d)){
+        const rtt = t2 - t1, off = (d + 500) - (t1 + rtt / 2);
+        if (!best || rtt < best.rtt) best = { rtt, off };
+      }
+    }catch(e){}
+  }
+  if (best && Math.abs(best.off) < 6 * 3600e3) clockOffset = best.off;
+}
+
+/* ───────────── ESTADO ───────────── */
+const S = { matches:{}, config:null, user:null, isAdmin:false };
+const mstate = id => Object.assign(DEFAULT_MATCH(), S.matches[id] || {});
+const standings = () => {
+  const o = {};
+  for (const t of TEAMS) o[t.id] = Object.assign({ cv:0, ca:0 }, DEFAULT_STANDINGS[t.id], (S.config && S.config.standings && S.config.standings[t.id]) || {});
+  return o;
+};
+const probsOf = m => (S.config && S.config.probs && S.config.probs[m.id]) || m.probs;
+
+/* ───────────── ESCUDOS ───────────── */
+function badge(t){
+  const [c1, c2] = t.cor;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'><path d='M8 8h84v56c0 28-20 44-42 52C28 108 8 92 8 64z' fill='${c1}' stroke='${c2}' stroke-width='6' stroke-linejoin='round'/><path d='M14 40h72' stroke='${c2}' stroke-width='5' opacity='.55'/><text x='50' y='80' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='${t.sg.length > 3 ? 26 : 32}' fill='${c2}'>${t.sg}</text></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+function crestImg(id){
+  const t = TEAM[id];
+  return `<img class="crest" alt="Escudo ${t.nome}" data-team="${id}" data-step="0" loading="lazy" decoding="async" src="escudos/${id}.${CREST_FORMATS[0]}">`;
+}
+document.addEventListener("error", e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.dataset.team) return;
+  const step = +im.dataset.step + 1; im.dataset.step = step;
+  im.src = step < CREST_FORMATS.length ? `escudos/${im.dataset.team}.${CREST_FORMATS[step]}` : badge(TEAM[im.dataset.team]);
+}, true);
+
+/* ───────────── RENDER: PARTIDAS ───────────── */
+function cardHTML(m, compact){
+  const h = TEAM[m.h], a = TEAM[m.a];
+  const side = t => `<div class="side">${crestImg(t.id)}</div>`;
+  const names = `<div class="names"><span class="nm" title="${h.nome}">${h.curto}</span><span class="nm" title="${a.nome}">${a.curto}</span></div>`;
+  return `<article class="match ${compact ? "compact" : ""}" data-id="${m.id}" aria-label="${h.nome} contra ${a.nome}">
+    <div class="mclock"><span class="dot"></span><span class="clk">00:00</span><span class="extra"></span><span class="phase"></span></div>
+    <div class="mteams">${side(h)}<div class="sc"><b class="hs">0</b><i>×</i><b class="as">0</b></div>${side(a)}</div>${names}
+    <div class="ctl">
+      <div class="phases">${PHASES.map(([k, l]) => `<button type="button" data-act="phase" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="goals">
+        <div class="g"><button type="button" data-act="g-" data-s="hs" aria-label="Menos um gol ${h.curto}">−</button><input type="number" min="0" max="30" inputmode="numeric" data-s="hs" aria-label="Gols ${h.curto}"><button type="button" data-act="g+" data-s="hs" aria-label="Mais um gol ${h.curto}">+</button></div>
+        <div class="g"><button type="button" data-act="g-" data-s="as" aria-label="Menos um gol ${a.curto}">−</button><input type="number" min="0" max="30" inputmode="numeric" data-s="as" aria-label="Gols ${a.curto}"><button type="button" data-act="g+" data-s="as" aria-label="Mais um gol ${a.curto}">+</button></div>
+      </div>
+    </div></article>`;
+}
+function buildCards(){
+  $("#featured").innerHTML = MATCHES.filter(m => m.featured).map(m => cardHTML(m, false)).join("");
+  $("#others").innerHTML = MATCHES.filter(m => !m.featured).map(m => cardHTML(m, true)).join("");
+}
+const lastScore = {};
+function updateCards(){
+  const t = now();
+  let live = 0, done = 0;
+  for (const m of MATCHES){
+    const el = $(`.match[data-id="${m.id}"]`), st = mstate(m.id);
+    const secs = clockSeconds(st, t, KICK), run = isRunning(st, t, KICK), f = fmtClock(secs, st.phase);
+    const clk = $(".clk", el);
+    if (clk.textContent !== f.main) clk.textContent = f.main;
+    clk.classList.toggle("word", !!f.word); clk.classList.toggle("fin", !!f.fin);
+    $(".extra", el).textContent = f.extra;
+    let label = PHASE_LABEL[st.phase];
+    if (st.phase === "auto") label = t >= KICK ? (secs > 2700 ? "1º TEMPO" : "1º TEMPO") : "AGUARDANDO";
+    const ph = $(".phase", el); if (ph.textContent !== label) ph.textContent = label;
+    ph.hidden = !!f.word;
+    el.classList.toggle("live", run); el.classList.toggle("done", st.phase === "ft");
+    if (run || st.phase === "ht") live++; if (st.phase === "ft") done++;
+    const hs = $(".hs", el), as = $(".as", el);
+    if (hs.textContent != st.hs) hs.textContent = st.hs;
+    if (as.textContent != st.as) as.textContent = st.as;
+    const prev = lastScore[m.id], cur = st.hs + "-" + st.as;
+    if (prev !== undefined && prev !== cur && (st.hs + st.as) > (+prev.split("-")[0] + +prev.split("-")[1])){
+      el.classList.remove("goal"); void el.offsetWidth; el.classList.add("goal");
+    }
+    lastScore[m.id] = cur;
+    if (S.isAdmin){
+      $$(".phases button", el).forEach(b => b.classList.toggle("on", b.dataset.v === st.phase || (st.phase === "auto" && b.dataset.v === "1t" && t >= KICK)));
+      for (const s of ["hs", "as"]){ const inp = $(`input[data-s="${s}"]`, el); if (document.activeElement !== inp) inp.value = st[s]; }
+    }
+  }
+  const pill = $("#statusPill");
+  if (t >= KICK){
+    pill.classList.add("on");
+    const all = done === MATCHES.length;
+    pill.classList.toggle("done", all);
+    $("#statusTxt").textContent = all ? "RODADA ENCERRADA" : "AO VIVO";
+  } else pill.classList.remove("on");
+}
+
+/* ───────────── RENDER: REBAIXÔMETRO ───────────── */
+const R = { pct:{}, ready:false };
+function buildRows(){
+  $("#rows").innerHTML = TEAMS.map(t => `<div class="row low" data-id="${t.id}" hidden>
+    <div class="rk">–</div>${crestImg(t.id)}
+    <div class="rinfo"><div class="rname"><b>${t.nome}</b><small class="pts"></small></div><div class="bar"><i></i></div></div>
+    <div class="pct">0%<small></small></div></div>`).join("");
+}
+function fmtPct(p){
+  if (p >= 99.95) return "100%";
+  if (p >= 1) return p.toFixed(1).replace(".", ",") + "%";
+  if (p >= 0.01) return p.toFixed(2).replace(".", ",") + "%";
+  if (p > 0) return "<0,01%";
+  return "0%";
+}
+function riskClass(p){ return p > 60 ? "high" : p > 20 ? "mid" : "low"; }
+const riskLabel = { high:"RISCO ELEVADO", mid:"RISCO MÉDIO", low:"RISCO BAIXO" };
+function renderMeter(){
+  const std = standings();
+  const list = TEAMS.map(t => ({ t, p: R.pct[t.id] || 0 })).sort((a, b) => (b.p - a.p) || (std[b.t.id].p - std[a.t.id].p));
+  let shown = 0;
+  list.forEach((it, i) => {
+    const row = $(`.row[data-id="${it.t.id}"]`);
+    const vis = it.p > 0;
+    row.hidden = !vis;
+    row.style.order = i;
+    if (!vis) return;
+    shown++;
+    const cls = riskClass(it.p);
+    row.className = "row " + cls;
+    $(".rk", row).textContent = shown;
+    $(".pts", row).textContent = std[it.t.id].p + " pts";
+    $(".pct", row).firstChild.nodeValue = fmtPct(it.p);
+    $(".pct small", row).textContent = riskLabel[cls];
+    $(".bar i", row).style.width = Math.max(it.p, it.p > 0 ? 0.6 : 0) + "%";
+  });
+  const safe = TEAMS.length - shown;
+  $("#meterNote").innerHTML = R.ready ? `<b>${safe}</b> clubes sem risco de rebaixamento no momento` : "Calculando…";
+}
+
+/* ───────────── SIMULAÇÃO ───────────── */
+const lamCache = new Map();
+function lambdasFor(m){
+  const p = probsOf(m), k = p.join("|");
+  if (!lamCache.has(k)) lamCache.set(k, fitLambda(p[0], p[1], p[2]));
+  return lamCache.get(k);
+}
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function buildSim(n){
+  const std = standings(), idx = {}; TEAMS.forEach((t, i) => idx[t.id] = i);
+  const t = now(), sig = [];
+  const matches = MATCHES.map(m => {
+    const st = mstate(m.id), L = lambdasFor(m), rem = remainingFraction(st, t, KICK);
+    sig.push([m.id, st.hs, st.as, Math.round(rem * 90)]);
+    return { h: idx[m.h], a: idx[m.a], hs: st.hs, as: st.as, lh: L.lh, la: L.la, rem };
+  });
+  const teams = TEAMS.map(tm => std[tm.id]);
+  const key = JSON.stringify([sig, teams, MATCHES.map(probsOf)]);
+  return { inp: { teams, matches, n, slots: SLOTS, seed: hashStr(key) }, key };
+}
+let worker = null, seq = 0, lastKey = "", timer = 0;
+function startWorker(){
+  try{
+    const src = `${simulate.toString()}\nself.onmessage=function(e){postMessage({id:e.data.id,res:simulate(e.data.inp)})}`;
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type:"text/javascript" })));
+    worker.onmessage = e => { if (e.data.id === seq) applyResult(e.data.res); };
+    worker.onerror = () => { worker = null; };
+  }catch(e){ worker = null; }
+}
+function applyResult(res){
+  TEAMS.forEach((t, i) => R.pct[t.id] = res[i]);
+  R.ready = true; renderMeter();
+  const d = new Date(now());
+  $("#meterStamp").textContent = "Atualizado às " + d.toLocaleTimeString("pt-BR", { timeZone:"America/Sao_Paulo" }) + " · estimativa própria";
+}
+function recompute(force){
+  const { inp, key } = buildSim(SIMS);
+  if (!force && key === lastKey) return;
+  lastKey = key; const id = ++seq;
+  if (worker) worker.postMessage({ id, inp });
+  else setTimeout(() => { inp.n = 30000; if (id === seq) applyResult(simulate(inp)); }, 20);
+}
+const scheduleSim = () => { clearTimeout(timer); timer = setTimeout(() => recompute(false), 120); };
+
+/* ───────────── BACKENDS ───────────── */
+function localBackend(){
+  const KEY = "rebaixometro:v1";
+  let mem = { matches:{}, config:null };
+  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j) mem = j; }catch(e){}
+  const cbs = {};
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} };
+  const fire = () => { cbs.m && cbs.m(mem.matches); cbs.c && cbs.c(mem.config); };
+  addEventListener("storage", e => { if (e.key === KEY){ try{ mem = JSON.parse(e.newValue) || { matches:{}, config:null }; }catch(_){} fire(); } });
+  return {
+    async init(){}, subscribe(m, c){ cbs.m = m; cbs.c = c; fire(); },
+    async saveMatch(id, st){ mem.matches[id] = st; save(); fire(); },
+    async saveConfig(cfg){ mem.config = cfg; save(); fire(); },
+    async resetAll(){ mem.matches = {}; save(); fire(); },
+    onAuth(cb){ const f = () => cb(location.hash === "#admin" ? { email:"modo local" } : null, location.hash === "#admin"); addEventListener("hashchange", f); f(); },
+    async loginGoogle(){ location.hash = "admin"; }, async loginEmail(){ location.hash = "admin"; },
+    async logout(){ history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new HashChangeEvent("hashchange")); }
+  };
+}
+async function firebaseBackend(){
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
+  const [A, F, Au] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js"), import(base + "firebase-auth.js")]);
+  const app = A.initializeApp(FIREBASE_CONFIG), db = F.getFirestore(app), auth = Au.getAuth(app);
+  return {
+    async init(){},
+    subscribe(m, c){
+      F.onSnapshot(F.collection(db, "matches"), snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); m(o); }, e => console.error("matches", e));
+      F.onSnapshot(F.doc(db, "config", "main"), s => c(s.exists() ? s.data() : null), e => console.error("config", e));
+    },
+    saveMatch: (id, st) => F.setDoc(F.doc(db, "matches", id), st),
+    saveConfig: cfg => F.setDoc(F.doc(db, "config", "main"), cfg),
+    async resetAll(){ const b = F.writeBatch(db); MATCHES.forEach(m => b.set(F.doc(db, "matches", m.id), DEFAULT_MATCH())); await b.commit(); },
+    onAuth(cb){
+      Au.onAuthStateChanged(auth, async u => {
+        if (!u) return cb(null, false);
+        let ok = false;
+        try{ ok = (await F.getDoc(F.doc(db, "admins", u.uid))).exists(); }catch(e){}
+        cb(u, ok);
+      });
+    },
+    loginGoogle: () => Au.signInWithPopup(auth, new Au.GoogleAuthProvider()),
+    loginEmail: (e, p) => Au.signInWithEmailAndPassword(auth, e, p),
+    logout: () => Au.signOut(auth)
+  };
+}
+
+/* ───────────── ADMIN ───────────── */
+let B;
+function writeMatch(id, patch){
+  if (!S.isAdmin) return;
+  const cur = mstate(id), next = Object.assign({}, cur, patch);
+  const clean = { hs:Math.max(0, Math.min(30, Math.floor(+next.hs) || 0)), as:Math.max(0, Math.min(30, Math.floor(+next.as) || 0)), phase:next.phase, t0:next.t0 ?? null, frozen:Math.floor(next.frozen) || 0 };
+  S.matches[id] = clean; updateCards(); scheduleSim();   /* otimista */
+  Promise.resolve(B.saveMatch(id, clean)).catch(e => alert("Não foi possível salvar (permissão negada ou sem conexão).\n" + (e && e.message || e)));
+}
+function phaseAction(id, v){
+  const t = now(), st = mstate(id);
+  if (v === "zero") writeMatch(id, { phase:"zero", t0:null, frozen:0 });
+  else if (v === "1t") writeMatch(id, { phase:"1t", t0:Math.round(t), frozen:0 });
+  else if (v === "ht") writeMatch(id, { phase:"ht", t0:null, frozen:2700 });
+  else if (v === "2t") writeMatch(id, { phase:"2t", t0:Math.round(t - 2700e3), frozen:0 });
+  else if (v === "ft") writeMatch(id, { phase:"ft", t0:null, frozen:Math.round(clockSeconds(st, t, KICK)) });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || !S.isAdmin) return;
+  const card = b.closest(".match"); if (!card) return;
+  const id = card.dataset.id, st = mstate(id), act = b.dataset.act;
+  if (act === "phase") phaseAction(id, b.dataset.v);
+  else if (act === "g+") writeMatch(id, { [b.dataset.s]: st[b.dataset.s] + 1 });
+  else if (act === "g-") writeMatch(id, { [b.dataset.s]: Math.max(0, st[b.dataset.s] - 1) });
+});
+document.addEventListener("change", e => {
+  const i = e.target.closest(".ctl input[data-s]"); if (!i || !S.isAdmin) return;
+  writeMatch(i.closest(".match").dataset.id, { [i.dataset.s]: i.value === "" ? 0 : +i.value });
+});
+
+function setAdmin(user, ok){
+  S.user = user; S.isAdmin = !!(user && ok);
+  document.body.classList.toggle("is-admin", S.isAdmin);
+  $("#adminWho").textContent = user ? (user.email || "") : "";
+  if (user && !ok){ $("#lgErr").textContent = "Esta conta não tem permissão de organizador."; if (!$("#dlgLogin").open) $("#dlgLogin").showModal(); }
+  if (S.isAdmin && $("#dlgLogin").open) $("#dlgLogin").close();
+  updateCards();
+}
+$("#btnAdmin").onclick = () => { $("#lgErr").textContent = ""; if (LOCAL) location.hash = "admin"; else $("#dlgLogin").showModal(); };
+$("#lgCancel").onclick = () => $("#dlgLogin").close();
+$("#btnGoogle").onclick = async () => { $("#lgErr").textContent = ""; try{ await B.loginGoogle(); }catch(e){ $("#lgErr").textContent = "Falha no login: " + (e.code || e.message); } };
+$("#formEmail").onsubmit = async e => { e.preventDefault(); $("#lgErr").textContent = ""; try{ await B.loginEmail($("#lgEmail").value, $("#lgPass").value); }catch(err){ $("#lgErr").textContent = "E-mail ou senha inválidos."; } };
+$("#btnLogout").onclick = () => B.logout();
+$("#btnReset").onclick = async () => {
+  if (!S.isAdmin || !confirm("Reiniciar TODOS os jogos (0 × 0, cronômetros no estado inicial)?")) return;
+  try{ await B.resetAll(); }catch(e){ alert("Falha ao reiniciar: " + (e.message || e)); }
+};
+
+/* editor de classificação e probabilidades */
+function openData(){
+  const std = standings();
+  $("#tabStd").innerHTML = `<table class="dtable"><thead><tr><th>Clube</th><th>Pts</th><th>Vit</th><th>GP</th><th>GC</th><th title="Cartões vermelhos">CV</th><th title="Cartões amarelos">CA</th></tr></thead><tbody>${
+    TEAMS.map(t => `<tr data-id="${t.id}"><td>${t.nome}</td>${["p","v","gf","gc","cv","ca"].map(k => `<td><input type="number" min="0" data-k="${k}" value="${std[t.id][k]}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("#tabProb").innerHTML = `<table class="dtable"><thead><tr><th>Jogo</th><th>Mandante %</th><th>Empate %</th><th>Visitante %</th></tr></thead><tbody>${
+    MATCHES.map(m => { const p = probsOf(m); return `<tr data-id="${m.id}"><td>${TEAM[m.h].curto} x ${TEAM[m.a].curto}</td>${p.map((v, i) => `<td><input type="number" step="0.01" min="0" max="100" data-i="${i}" value="${v}"></td>`).join("")}</tr>`; }).join("")}</tbody></table>`;
+  $("#dtErr").textContent = ""; $("#dlgData").showModal();
+}
+$("#btnData").onclick = openData;
+$("#dtCancel").onclick = () => $("#dlgData").close();
+$$(".dlgtabs .btn").forEach(b => b.onclick = () => {
+  $$(".dlgtabs .btn").forEach(x => x.classList.toggle("on", x === b));
+  $("#tabStd").hidden = b.dataset.tab !== "std"; $("#tabProb").hidden = b.dataset.tab !== "prob";
+});
+$("#dtRestore").onclick = async () => { if (!confirm("Voltar à classificação e às probabilidades padrão?")) return; await B.saveConfig({ standings:{}, probs:{} }); $("#dlgData").close(); };
+$("#dtSave").onclick = async () => {
+  const st = {}, pr = {};
+  for (const tr of $$("#tabStd tbody tr")){ const o = {}; for (const i of $$("input", tr)) o[i.dataset.k] = Math.max(0, Math.floor(+i.value) || 0); st[tr.dataset.id] = o; }
+  for (const tr of $$("#tabProb tbody tr")){
+    const v = $$("input", tr).map(i => +i.value), sum = v[0] + v[1] + v[2];
+    if (Math.abs(sum - 100) > 1.5){ $("#dtErr").textContent = `As probabilidades de ${tr.firstChild.textContent} somam ${sum.toFixed(2)}%. Devem somar cerca de 100%.`; return; }
+    pr[tr.dataset.id] = v;
+  }
+  try{ await B.saveConfig({ standings:st, probs:pr }); $("#dlgData").close(); }catch(e){ $("#dtErr").textContent = "Falha ao salvar: " + (e.message || e); }
+};
+
+/* ───────────── CONTAGEM REGRESSIVA ───────────── */
+let cdGone = false;
+function tickCountdown(){
+  if (cdGone) return;
+  const left = KICK - now();
+  if (left <= 0){ $("#countdown").remove(); cdGone = true; return; }
+  const s = Math.ceil(left / 1000), p = n => String(n).padStart(2, "0");
+  $("#cdH").textContent = p(Math.floor(s / 3600)); $("#cdM").textContent = p(Math.floor(s % 3600 / 60)); $("#cdS").textContent = p(s % 60);
+}
+
+/* ───────────── INICIALIZAÇÃO ───────────── */
+async function main(){
+  buildCards(); buildRows();
+  $("#kickLabel").textContent = new Date(KICK).toLocaleString("pt-BR", { timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }).replace(", ", " · ").replace(":", "h");
+  $("#mcN").textContent = SIMS.toLocaleString("pt-BR");
+  if (LOCAL) $("#localBanner").hidden = false;
+  startWorker();
+  await syncClock();
+  tickCountdown(); updateCards(); renderMeter(); recompute(true);
+  setInterval(() => { tickCountdown(); updateCards(); scheduleSim(); }, 250);
+  setInterval(syncClock, 10 * 60e3);
+
+  try{ B = LOCAL ? localBackend() : await firebaseBackend(); }
+  catch(e){ console.error(e); B = localBackend(); $("#localBanner").hidden = false; $("#localBanner").textContent = "Não foi possível conectar ao servidor. Exibindo dados locais."; }
+  B.subscribe(m => { S.matches = m || {}; updateCards(); scheduleSim(); }, c => { S.config = c; renderMeter(); scheduleSim(); });
+  B.onAuth(setAdmin);
+}
+main();
+</script>
 </body>
 </html>
