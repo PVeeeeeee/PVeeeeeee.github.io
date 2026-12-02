@@ -251,7 +251,7 @@ dialog input[type=email],dialog input[type=password]{width:100%;padding:9px 10px
     </section>
   </main>
 
-  <footer>Rebaixômetro 2026 · projeto independente, sem vínculo com CBF, UFMG ou clubes · <button id="btnAdmin">Área do organizador</button></footer>
+  <footer>Rebaixômetro 2026 · projeto independente, sem vínculo com CBF, UFMG ou clubes · o site usa o Google Analytics para contar visitas anônimas · <button id="btnAdmin">Área do organizador</button></footer>
 </div>
 
 <dialog id="dlgLogin">
@@ -387,7 +387,8 @@ const FIREBASE_CONFIG = {
   projectId: "rebaixometro-babc5",
   storageBucket: "rebaixometro-babc5.firebasestorage.app",
   messagingSenderId: "1051163102813",
-  appId: "1:1051163102813:web:93bba644c96ae56aeb87b4"
+  appId: "1:1051163102813:web:93bba644c96ae56aeb87b4",
+  measurementId: "G-DES47Z0E6S"
 };
 const FIREBASE_VERSION = "10.14.1";
 const KICKOFF_ISO = "2026-12-02T21:30:00-03:00";   /* America/Sao_Paulo (UTC-3, sem horário de verão) */
@@ -667,6 +668,8 @@ async function firebaseBackend(){
   const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
   const [A, F, Au] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js"), import(base + "firebase-auth.js")]);
   const app = A.initializeApp(FIREBASE_CONFIG), db = F.getFirestore(app), auth = Au.getAuth(app);
+  /* Contagem de visitantes (Google Analytics). Falha em silêncio se bloqueado pelo navegador. */
+  if (FIREBASE_CONFIG.measurementId) import(base + "firebase-analytics.js").then(An => An.getAnalytics(app)).catch(() => {});
   return {
     async init(){},
     subscribe(m, c){
