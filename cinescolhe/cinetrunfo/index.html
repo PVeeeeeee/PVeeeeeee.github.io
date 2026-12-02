@@ -180,7 +180,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
   <div class="center"><button class="alt" id="bCopy">Copiar link</button></div>
   <ul id="lobbyPlayers"></ul>
   <div id="hostCfg">
-    <small style="display:block;margin-top:1rem">São <b>3 rodadas por giro</b> e <b>1 giro por jogador</b> (cada um começa um giro). Todos recebem 3 cartas novas a cada giro. Cada atributo só pode ser usado <b>uma vez por giro</b>, por qualquer jogador, e vale pelo maior <i>ou</i> pelo menor. Quem começa é sorteado na roleta. Empate na rodada: ninguém pontua e as cartas são descartadas.</small>
+    <small style="display:block;margin-top:1rem">São <b>3 rodadas por giro</b>, <b>1 giro por jogador</b> (cada um começa um giro) e um <b>giro final</b>. Todos recebem 3 cartas novas a cada giro. Cada atributo só pode ser usado <b>uma vez por giro</b>, por qualquer jogador, e vale pelo maior <i>ou</i> pelo menor. <b>Empate na rodada:</b> as cartas voltam à mão, a rodada não vale e o mesmo jogador escolhe de novo (se os atributos acabarem, todos voltam). Depois do último giro, as <b>cartas vencedoras são redistribuídas ao acaso</b> para o giro final. Vence quem somar mais rodadas; empate: desempate sorteado. Quem começa é sorteado na roleta.</small>
     <label>Máximo de jogadores</label><input type="number" id="max" value="4" min="2" max="4">
     <label>Listas de filmes</label>
     <div id="sources"></div>
@@ -402,7 +402,7 @@ function spinSeq(list,done){ // roletas sincronizadas: o anfitrião sorteia, tod
 }
 function begin(ids,deck){
   const k=Math.random()*ids.length|0,per=PER*ids.length; // quem começa é sorteado
-  G={running:true,order:ids.slice(k).concat(ids.slice(0,k)),giros:ids.length,giro:0,r:0,rd:0,cards:{},deals:{},orig:{},hands:{},used:new Set(),wins:{},mural:[],phase:'spin',chooser:null,parts:[],played:{},tb:false,msg:'',last:null};
+  G={running:true,order:ids.slice(k).concat(ids.slice(0,k)),normal:ids.length,giros:ids.length+1,per:PER,fresh:false,ties:0,giro:0,r:0,rd:0,cards:{},deals:{},orig:{},hands:{},used:new Set(),wins:{},mural:[],phase:'spin',chooser:null,parts:[],played:{},tb:false,msg:'',last:null};
   deck.forEach(c=>G.cards[c.id]=c);
   ids.forEach((id,i)=>{G.deals[id]=deck.slice(i*per,(i+1)*per);G.orig[id]=[];G.hands[id]=[];G.wins[id]=0});
   broadcast({t:'start'});syncAll();
@@ -410,7 +410,7 @@ function begin(ids,deck){
 }
 const alive=()=>G.order.filter(i=>players[i]);
 function view(id){
-  return{t:'sync',me:id,phase:G.phase,giro:G.giro,giros:G.giros,r:G.r,rd:G.rd,tb:G.tb,attr:G.phase==='spin'?null:G.attr,dir:G.dir,chooser:G.chooser,parts:G.parts,
+  return{t:'sync',me:id,phase:G.phase,giro:G.giro,giros:G.giros,normal:G.normal,final:G.giro>G.normal,per:G.per,fresh:!!G.fresh,r:G.r,rd:G.rd,tb:G.tb,attr:G.phase==='spin'?null:G.attr,dir:G.dir,chooser:G.chooser,parts:G.parts,
     players:alive().map(x=>({id:x,name:players[x].name,wins:G.wins[x]||0,n:(G.hands[x]||[]).length,played:!!G.played[x]})),
     hand:(G.hands[id]||[]).map(pub),used:[...G.used],played:G.played[id]||null,
     mural:G.phase==='reveal'&&!G.tb&&G.reveal&&G.reveal.winner?G.mural.slice(0,-1):G.mural,reveal:G.reveal||null,last:G.last||null,gw:G.gw,champ:G.champ||null,msg:G.msg||''};
@@ -420,14 +420,32 @@ function nextRound(){
   clearTimeout(G.to);
   const act=alive();
   if(act.length<2)return abort();
-  if(G.giro===0||G.r>=PER){ // novo giro: cartas novas e atributos liberados de novo
-    if(G.giro>=G.giros)return finish();
+  if(G.giro===0||G.r>=G.per){
+    if(G.giro>=G.giros)return finish(); // acabou o giro final
     G.giro++;G.r=0;G.used=new Set();
-    act.forEach(id=>{const d=(G.deals[id]||[]).splice(0,PER);G.hands[id]=d;G.orig[id]=G.orig[id].concat(d)});
+    if(G.giro<=G.normal){ // giros normais: 3 cartas novas para cada um
+      G.per=PER;
+      act.forEach(id=>{const d=(G.deals[id]||[]).splice(0,PER);G.hands[id]=d;G.orig[id]=G.orig[id].concat(d)});
+    }else{ // giro final: as cartas vencedoras (mural) são embaralhadas e redistribuídas
+      const pool=shuffle(G.mural.map(x=>G.cards[x.id])),each=Math.min(PER,Math.floor(pool.length/act.length));
+      if(each<1)return finish();
+      G.mural=[];G.per=each;
+      act.forEach((id,i)=>{G.hands[id]=pool.slice(i*each,(i+1)*each)});
+    }
   }
-  G.r++;G.rd++;G.tb=false;G.attr=null;G.dir='max';G.played={};G.reveal=null;G.msg='';G.parts=act;G.phase='attr';
+  G.r++;G.ties=0;G.fresh=G.r===1;
   G.chooser=act[(G.giro-1+G.r-1)%act.length]; // quem começa o giro escolhe primeiro; depois a vez passa
+  attempt('');
+}
+function attempt(msg){ // uma tentativa da rodada atual (repete em caso de empate)
+  if(G.used.size>=Object.keys(A).length){G.used=new Set();msg=(msg?msg+' ':'')+'Os atributos acabaram e foram todos liberados de novo.'} // esgotou: libera os 5
+  G.rd++;G.tb=false;G.attr=null;G.dir='max';G.played={};G.reveal=null;G.msg=msg;G.parts=alive();G.phase='attr';
   syncAll();
+}
+function replay(){ // empate: cartas voltam à mão, a rodada não vale e o mesmo jogador escolhe de novo
+  G.ties++;G.fresh=false;
+  if(!players[G.chooser])G.chooser=alive()[0];
+  attempt(`Empate! As cartas voltaram à mão e a rodada não valeu. ${nameNow(G.chooser)} escolhe de novo.`);
 }
 function onAttr(id,a,dir){
   if(G.phase!=='attr'||id!==G.chooser||!A[a]||G.used.has(a)||(dir!=='max'&&dir!=='min'))return;
@@ -446,12 +464,14 @@ function resolve(){
   ids.forEach(i=>{const v=G.cards[G.played[i]][a];
     if(best===null||(dir==='max'?v>best:v<best)){best=v;tied=[i]}else if(v===best)tied.push(i)});
   if(G.tb&&tied.length>1)return startTiebreak(tied,true); // empate de valores no desempate: sorteia de novo
-  const w=tied.length===1?tied[0]:null; // empate no topo: ninguém pontua
+  const w=tied.length===1?tied[0]:(!G.tb&&G.ties>=10?(tied.includes(G.chooser)?G.chooser:tied[Math.random()*tied.length|0]):null); // empate: a rodada se repete (trava de segurança após 10)
   G.reveal={winner:w,tied:w?[]:tied,rows:ids.map(i=>({id:i,name:nameNow(i),card:pub(G.cards[G.played[i]])}))};
   if(G.tb)G.tbWinner=w;
   else{
-    if(w){G.wins[w]++;G.mural.push({...pub(G.cards[G.played[w]]),by:nameNow(w)})} // vencedora vai pro mural
-    ids.forEach(i=>G.hands[i]=G.hands[i].filter(c=>c.id!==G.played[i])); // as demais são descartadas
+    if(w){ // vencedora vai pro mural; as demais são descartadas
+      G.wins[w]++;G.mural.push({...pub(G.cards[G.played[w]]),by:nameNow(w)});
+      ids.forEach(i=>G.hands[i]=G.hands[i].filter(c=>c.id!==G.played[i]));
+    } // empate: nada muda, as cartas continuam nas mãos
   }
   G.phase='reveal';syncAll();
   G.to=setTimeout(()=>{
@@ -461,11 +481,13 @@ function resolve(){
       if(G.mural.length)G.phase='champ';
       else{G.champ={...pub(G.cards[G.played[G.tbWinner]]),by:nameNow(G.tbWinner)};G.phase='end';G.running=false} // mural vazio: a carta do desempate vira campeã
       syncAll();
-    }else nextRound();
+    }else if(G.reveal&&!G.reveal.winner)replay();
+    else nextRound();
   },(G.tb?PAUSE_TB:PAUSE)*1000);
 }
 function finish(){
   const act=alive(),mx=Math.max(...act.map(i=>G.wins[i])),top=act.filter(i=>G.wins[i]===mx);
+  if(top.length===1&&!G.mural.length){G.phase='end';G.running=false;G.champ=null;G.msg='Partida encerrada sem filme campeão.';return syncAll()}
   if(top.length===1){G.gw=top[0];G.phase='champ';G.reveal=null;G.parts=[];G.msg='';syncAll()}
   else startTiebreak(top,false);
 }
@@ -517,10 +539,10 @@ function render(m){
   const me=m.me,inParts=m.parts.includes(me),playedId=m.played||pend,canPlay=m.phase==='cards'&&inParts&&!playedId;
   const self=m.players.find(p=>p.id===me)||{name:'',wins:0};
   // topo: progresso e atributo
-  $('#pips').innerHTML=Array.from({length:PER},(_,i)=>{
-    const done=m.tb||m.phase==='champ'||i<m.r-1||(i===m.r-1&&m.phase==='reveal');
+  $('#pips').innerHTML=Array.from({length:m.per||PER},(_,i)=>{
+    const done=m.tb||m.phase==='champ'||i<m.r-1||(i===m.r-1&&m.phase==='reveal'&&m.reveal&&m.reveal.winner);
     return `<i class="pip${done?' d':''}${!m.tb&&m.phase!=='champ'&&i===m.r-1?' c':''}"></i>`}).join('')+
-    `<span class="pt">${m.phase==='champ'?'🏆 Campeão':m.tb?'⚖️ Desempate':m.giro?`Giro ${m.giro}/${m.giros} · Rodada ${m.r}/${PER}`:'🎲 Sorteio'}</span>`;
+    `<span class="pt">${m.phase==='champ'?'🏆 Campeão':m.tb?'⚖️ Desempate':m.giro?`${m.final?'Giro final':`Giro ${m.giro}/${m.normal}`} · Rodada ${m.r}/${m.per}`:'🎲 Sorteio'}</span>`;
   const showAttr=m.attr&&(m.phase==='cards'||m.phase==='reveal');
   $('#chip').hidden=!showAttr;$('#chip').className='chip'+(m.tb?' tb':'');
   if(showAttr)$('#chip').textContent=`${A[m.attr].i} ${A[m.attr].n} · vence o ${m.dir==='min'?'MENOR':'MAIOR'}`;
@@ -533,19 +555,21 @@ function render(m){
   let a='';
   if(m.phase==='spin')a=`<div class="ap">🎲 Sorteio em andamento…</div>${m.msg?`<small>${esc(m.msg)}</small>`:''}`;
   else if(m.phase==='attr'){
-    const novo=m.r===1&&m.rd>1?`🔄 <b>Giro ${m.giro} de ${m.giros}</b> — ${m.chooser===me?'você começa':`<b>${esc(nameOf(m,m.chooser))}</b> começa`}. Cartas novas na mão!<br>`:'';
+    const quem=m.chooser===me?'Você começa':`<b>${esc(nameOf(m,m.chooser))}</b> começa`;
+    const novo=m.fresh?(m.final?`🔀 <b>Giro final</b> — as cartas vencedoras foram redistribuídas ao acaso. ${quem}!<br>`:m.rd>1?`🔄 <b>Giro ${m.giro} de ${m.normal}</b> — ${quem}. Cartas novas na mão!<br>`:''):'';
     const sort=m.rd===1?(m.chooser===me?'🎲 Você foi sorteado para começar!<br>':`🎲 <b>${esc(nameOf(m,m.chooser))}</b> foi sorteado para começar<br>`):'';
+    const aviso=m.msg?`<div class="tbs" style="color:var(--gold);text-align:center">${esc(m.msg)}</div>`:'';
     a=m.chooser===me
-      ?`<div class="ap">${sort}${novo}<b>Escolha o atributo</b> e se vence o maior ou o menor</div><div class="tiles">${Object.keys(A).map(attrTile(m)).join('')}</div><small>Cada atributo só pode ser usado uma vez por giro (por qualquer jogador).</small>`
-      :`<div class="av" style="width:56px;height:56px;font-size:1.5rem">${initial(nameOf(m,m.chooser))}</div><div class="ap">${sort}${novo}<b>${esc(nameOf(m,m.chooser))}</b> está escolhendo o atributo…</div>${m.used.length?`<small>Já usados neste giro: ${m.used.map(k=>A[k].i+' '+A[k].n).join(' · ')}</small>`:''}`;
+      ?`<div class="ap">${sort}${novo}<b>Escolha o atributo</b> e se vence o maior ou o menor</div>${aviso}<div class="tiles">${Object.keys(A).map(attrTile(m)).join('')}</div><small>Cada atributo só pode ser usado uma vez por giro (por qualquer jogador).</small>`
+      :`<div class="av" style="width:56px;height:56px;font-size:1.5rem">${initial(nameOf(m,m.chooser))}</div><div class="ap">${sort}${novo}<b>${esc(nameOf(m,m.chooser))}</b> está escolhendo o atributo…</div>${aviso}${m.used.length?`<small>Já usados neste giro: ${m.used.map(k=>A[k].i+' '+A[k].n).join(' · ')}</small>`:''}`;
   }else if(m.phase==='cards'){
     a=`<div class="ap">${inParts?`Qual filme é o <b>${A[m.attr][m.dir==='min'?'dn':'up']}</b>?`:'Você acompanha o desempate'}</div>
       <div class="tw">${m.parts.map(id=>{const p=m.players.find(x=>x.id===id)||{};return `<div class="sl"><div class="cd empty${p.played?' ok':''}">${p.played?'✓':'?'}</div><small>${esc(nameOf(m,id))}</small></div>`}).join('')}</div>${m.msg?`<small>${esc(m.msg)}</small>`:''}`;
   }else if(m.phase==='reveal'){
     const r=m.reveal;
-    a=`<div class="res ${r.winner?'':'tie'}">${r.winner?(r.winner===me?'🏆 Você venceu!':`🏆 ${esc(nameOf(m,r.winner))} venceu`):'⚖️ Empate! Ninguém pontua'}</div>
+    a=`<div class="res ${r.winner?'':'tie'}">${r.winner?(r.winner===me?'🏆 Você venceu!':`🏆 ${esc(nameOf(m,r.winner))} venceu`):'⚖️ Empate!'}</div>
       <div class="tw">${r.rows.map(x=>{const w=x.id===r.winner,e=r.tied.includes(x.id);return `<div class="sl ${w?'win':e?'tie':'lose'}"><div class="cd fly"><img src="${x.card.poster}" alt=""><div class="fx ${w?'w':e?'t':'l'}">${w?'✓':e?'⚖️':'✗'}</div></div><small>${esc(x.card.title)}<br><b>${esc(x.name)}</b></small></div>`}).join('')}</div>
-      ${r.winner?'':'<small>As cartas desta rodada foram descartadas</small>'}`;
+      ${r.winner?'':'<small>As cartas voltam para as mãos · a rodada será repetida</small>'}`;
   }else if(m.phase==='champ'){
     a=m.gw===me?`<div class="ap">🏆 <b>Você venceu a partida!</b><br>Escolha o filme campeão:</div><div class="pickgrid">${m.mural.map(x=>`<div class="mc" data-c="${x.id}" title="${esc(x.title)}"><img src="${x.poster}" alt=""><small>${esc(x.title)}</small></div>`).join('')}</div>`
       :`<div class="ap"><b>${esc(nameOf(m,m.gw))}</b> venceu a partida e está escolhendo o filme campeão…</div>`;
@@ -563,7 +587,7 @@ function render(m){
     const wn=L.rows.find(x=>x.id===L.winner);
     lb.innerHTML=`<div class="wt">⏮ Última rodada</div><div class="la">${A[L.attr].i} ${A[L.attr].n} · ${L.dir==='min'?'MENOR':'MAIOR'}${L.tb?' · desempate':''}</div>
       <div class="lr">${L.rows.map(x=>`<div class="lc ${x.id===L.winner?'win':L.tied.includes(x.id)?'tie':'lose'}" title="${esc(x.card.title)} · ${esc(x.name)}"><img src="${x.card.poster}" alt=""><span>${esc(x.name)}</span></div>`).join('')}</div>
-      <div class="lres">${wn?`🏆 ${esc(wn.name)} venceu`:'⚖️ Empate · ninguém pontuou'}</div>`;
+      <div class="lres">${wn?`🏆 ${esc(wn.name)} venceu`:'⚖️ Empate · rodada repetida'}</div>`;
   }
   // minha mão em leque (clique = jogada)
   const n=m.hand.length;
