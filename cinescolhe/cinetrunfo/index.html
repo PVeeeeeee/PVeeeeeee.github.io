@@ -29,6 +29,11 @@ button.alt:hover:not(:disabled){border-color:var(--primary);background:rgba(162,
 label{display:block;font-weight:600;margin:1.1rem 0 .4rem}
 .chk{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;background:rgba(162,155,254,.08);padding:.8rem 1rem;border-radius:8px;border:1px solid var(--border-color);cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:var(--primary)}
+.cta{width:100%;font-size:1.15rem;padding:1rem}
+.linkbtn,.linkbtn:hover:not(:disabled){background:none;color:var(--text-muted);border:0;font-weight:500;text-decoration:underline;padding:.4rem}
+.linkbtn:hover:not(:disabled){color:var(--primary)}
+.opt{margin-top:1.1rem;padding:1rem;border:1px solid var(--border-color);border-radius:var(--radius);background:rgba(255,255,255,.02)}
+.oh{font-weight:700;margin-bottom:.1rem}
 .code{font-family:var(--font-title);font-size:2.4rem;letter-spacing:.3em;text-align:center;font-weight:700;color:var(--primary);padding-left:.3em}
 ul{list-style:none;margin:1rem 0 0;padding:0}
 li{padding:.6rem .9rem;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border-color);margin-bottom:.5rem;display:flex;justify-content:space-between}
@@ -44,14 +49,17 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 .pip.d{background:var(--primary);border-color:var(--primary)}.pip.c{border-color:var(--primary);box-shadow:0 0 0 3px rgba(162,155,254,.3)}
 .pt{margin-left:.5rem;font-family:var(--font-title);font-weight:700;color:var(--primary)}
 .chip{background:rgba(162,155,254,.12);border:1px solid var(--primary);border-radius:999px;padding:.3rem .9rem;font-weight:600;font-size:.9rem}
+.tbb{width:100%;text-align:center;padding:.7rem 1rem;border:2px solid var(--gold);border-radius:12px;background:rgba(255,215,0,.08)}
+.tbt{font-family:var(--font-title);font-weight:700;color:var(--gold);letter-spacing:.1em;font-size:.85rem}
+.tbv{font-size:1.5rem;font-weight:800;line-height:1.3}.tbv b{color:var(--gold)}.tbs{font-size:.8rem;color:var(--text-muted)}
 .chip.tb{border-color:var(--gold);background:rgba(255,215,0,.1)}
 .seats{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
 .seat{background:rgba(255,255,255,.03);border:1px solid var(--border-color);border-radius:14px;padding:.6rem .9rem .4rem;text-align:center;min-width:128px;transition:.25s}
 .seat.turn{border-color:var(--primary);box-shadow:0 0 18px rgba(162,155,254,.3)}.seat.done{border-color:var(--ok)}
 .av{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#121212;font-weight:800;display:grid;place-items:center;margin:0 auto .15rem}
 .on{font-weight:600;font-size:.9rem}.wn{color:var(--gold);font-size:.8rem}
-.mid{display:grid;grid-template-columns:1fr 170px;gap:.9rem;flex:1}
-.arena{border:1px solid var(--border-color);border-radius:14px;background:radial-gradient(ellipse at center,rgba(162,155,254,.1),transparent 70%),rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;min-height:270px}
+.mid{display:grid;grid-template-columns:1fr 200px;gap:.9rem;flex:1}
+.arena{border:1px solid var(--border-color);border-radius:14px;background:radial-gradient(ellipse at center,rgba(162,155,254,.1),transparent 70%),rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.2rem;min-height:300px}
 .ap{font-size:1.2rem;font-weight:600;text-align:center}.ap b{color:var(--primary)}
 .res{font-family:var(--font-title);font-size:1.5rem;font-weight:700;text-align:center;color:var(--ok)}.res.tie{color:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:.7rem;width:100%}
@@ -78,7 +86,8 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 @keyframes fly{from{transform:translateY(190px) scale(.5);opacity:0}to{transform:none;opacity:1}}
 .fx{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;font-weight:800}
 .fx.w{background:rgba(30,160,80,.3);color:var(--ok)}.fx.t{background:rgba(255,215,0,.2);color:var(--gold)}.fx.l{color:var(--er)}
-.wall{background:rgba(0,0,0,.25);border:1px solid var(--border-color);border-radius:14px;padding:.7rem}
+.wall{position:relative;min-height:0;background:rgba(0,0,0,.25);border:1px solid var(--border-color);border-radius:14px}
+.wall-in{position:absolute;inset:0;padding:.7rem;overflow-y:auto;scrollbar-width:thin}
 .wt{font-weight:700;font-size:.85rem;color:var(--primary);margin-bottom:.5rem}
 .wall #last{margin-bottom:.8rem;padding-bottom:.8rem;border-bottom:1px solid var(--border-color)}
 .la{font-size:.78rem;color:var(--text-muted);margin-bottom:.4rem}
@@ -128,7 +137,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 .need{margin-top:.9rem;font-size:.85rem;color:var(--text-muted);text-align:center}.need.bad{color:var(--er)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bg-card);color:var(--text-main);border:1px solid var(--accent);padding:.7rem 1.2rem;border-radius:10px;display:none;z-index:1100;box-shadow:var(--shadow)}
 .champ img{display:block;margin:1rem auto;width:min(60%,240px);border-radius:12px;border:3px solid var(--gold);box-shadow:0 0 40px rgba(255,215,0,.3)}
-@media (max-width:780px){.mid{grid-template-columns:1fr}.wall{order:2}.wg{grid-template-columns:repeat(5,1fr)}main{padding:.6rem}section#game{padding:.7rem}}
+@media (max-width:780px){.mid{grid-template-columns:1fr}.wall{order:2;position:static}.wall-in{position:static;overflow:visible}.wg{display:flex;overflow-x:auto;gap:.5rem;padding-bottom:.3rem;scrollbar-width:thin}.wg .mc{flex:0 0 54px}.wg>small{flex:1 0 100%}main{padding:.6rem}section#game{padding:.7rem}}
 </style>
 </head>
 <body>
@@ -141,11 +150,28 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 
 <section id="home">
   <h1>Modo Trunfo</h1>
-  <label style="margin-top:0">Seu nome</label>
-  <input type="text" id="name" maxlength="16" placeholder="Ex.: Ana">
-  <div class="row"><button id="bCreate">Criar sala</button></div>
-  <label>ou entre numa sala com o código</label>
-  <div class="row"><input type="text" id="code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"><button id="bJoin" class="alt">Entrar</button></div>
+  <div id="inv" hidden>
+    <div class="center mu">🎟️ Você foi convidado para a sala</div>
+    <div class="code" id="invCode">----</div>
+  </div>
+  <label id="nameLbl" style="margin-top:.6rem">Seu nome</label>
+  <input type="text" id="name" maxlength="16" placeholder="Como você quer ser chamado?" autocomplete="nickname">
+
+  <div id="invAct" hidden>
+    <div class="row"><button id="bJoinInv" class="cta">Entrar na sala</button></div>
+    <div class="center" style="margin-top:.8rem"><button type="button" class="linkbtn" id="bOwn">Prefere criar sua própria sala?</button></div>
+  </div>
+
+  <div id="mainAct">
+    <div class="opt">
+      <div class="oh">🎮 Entrar numa sala</div><small>Digite o código de 4 letras que você recebeu</small>
+      <div class="row"><input type="text" id="code" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase"><button id="bJoin">Entrar</button></div>
+    </div>
+    <div class="opt">
+      <div class="oh">➕ Criar uma sala</div><small>Você vira o anfitrião e convida os amigos pelo link</small>
+      <div class="row"><button id="bCreate" class="alt">Criar sala</button></div>
+    </div>
+  </div>
 </section>
 
 <section id="lobby" hidden>
@@ -169,7 +195,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
   <div class="seats" id="opps"></div>
   <div class="mid">
     <div class="arena" id="arena"></div>
-    <aside class="wall"><div id="last" hidden></div><div class="wt">🖼️ Mural da partida</div><div class="wg" id="mural"></div></aside>
+    <aside class="wall"><div class="wall-in"><div id="last" hidden></div><div class="wt">🖼️ Mural da partida</div><div class="wg" id="mural"></div></div></aside>
   </div>
   <div class="hand" id="me"></div>
 </section>
@@ -194,7 +220,7 @@ section#game{padding:1rem;display:flex;flex-direction:column;gap:.9rem;min-heigh
 <script>
 const $=s=>document.querySelector(s);
 let API='',IMG=''; // preenchidos no boot, lendo o index do CineEscolhe
-const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=1.5,PAUSE_TB=3.5,SPIN_MS=5200; // PAUSE: segundos mostrando o vencedor da rodada // PER = rodadas (e cartas por jogador) em cada giro
+const PER=3,MAXP=4,DRAWER_AT=4,PAUSE=1.5,PAUSE_TB=3.5,SPIN_MS=5200; // PAUSE: segundos com o vencedor na mesa · PER: rodadas (e cartas por jogador) por giro
 const A={rating:{n:'Nota',i:'⭐',up:'melhor nota',dn:'pior nota'},year:{n:'Ano',i:'📅',up:'mais recente',dn:'mais antigo'},runtime:{n:'Duração',i:'⏱️',up:'mais longo',dn:'mais curto'},budget:{n:'Orçamento',i:'💰',up:'maior orçamento',dn:'menor orçamento'},revenue:{n:'Bilheteria',i:'🎟️',up:'maior bilheteria',dn:'menor bilheteria'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const show=id=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
@@ -308,7 +334,7 @@ async function build(m){ // usa o cache do CineEscolhe e só consulta o TMDB par
 }
 
 /* ---------- rede (PeerJS: o anfitrião é o servidor) ---------- */
-const setName=()=>{me.name=($('#name').value.trim()||'Jogador').slice(0,16)};
+const setName=()=>{me.name=($('#name').value.trim()||'Jogador').slice(0,16);try{localStorage.setItem('cinetrunfo_name',me.name==='Jogador'?'':me.name)}catch(e){}};
 function createRoom(){setName();isHost=true;openRoom()}
 function openRoom(){
   room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
@@ -330,7 +356,7 @@ function joinRoom(){
     hostConn.on('data',onMsg);
     hostConn.on('close',()=>{toast('Conexão com a sala encerrada');show('home')});
   });
-  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Sala não encontrada':'Erro: '+e.type));
+  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código ou peça um novo link.':'Erro: '+e.type));
 }
 function enterLobby(){$('#roomCode').textContent=room;$('#hostCfg').hidden=!isHost;$('#waitHost').hidden=isHost;show('lobby');if(isHost)loadSources()}
 const send=m=>isHost?hostRecv({peer:'host'},m):hostConn&&hostConn.send(m);
@@ -524,6 +550,10 @@ function render(m){
     a=m.gw===me?`<div class="ap">🏆 <b>Você venceu a partida!</b><br>Escolha o filme campeão:</div><div class="pickgrid">${m.mural.map(x=>`<div class="mc" data-c="${x.id}" title="${esc(x.title)}"><img src="${x.poster}" alt=""><small>${esc(x.title)}</small></div>`).join('')}</div>`
       :`<div class="ap"><b>${esc(nameOf(m,m.gw))}</b> venceu a partida e está escolhendo o filme campeão…</div>`;
   }
+  if(m.tb&&m.attr&&(m.phase==='cards'||m.phase==='reveal')){ // lembrete fixo do que foi sorteado no desempate
+    const mn=m.dir==='min';
+    a=`<div class="tbb"><div class="tbt">⚖️ DESEMPATE</div><div class="tbv">${A[m.attr].i} ${A[m.attr].n} · vence o <b>${mn?'MENOR':'MAIOR'}</b></div><div class="tbs">${A[m.attr][mn?'dn':'up']} · jogam: ${m.parts.map(id=>esc(nameOf(m,id))).join(', ')}</div></div>`+a;
+  }
   $('#arena').innerHTML=a;
   // mural
   $('#mural').innerHTML=m.mural.length?m.mural.map(x=>`<div class="mc" title="${esc(x.title)} · ${esc(x.by)}"><img src="${x.poster}" alt=""><small>${esc(x.by)}</small></div>`).join(''):'<small style="grid-column:1/-1">Os filmes que vencem cada rodada ficam aqui.</small>';
@@ -590,8 +620,15 @@ $('#me').addEventListener('mouseover',e=>{
 const BOOT=boot().catch(e=>{console.error(e);document.body.innerHTML='<p style="color:#f3f4f6;font-family:sans-serif;padding:2rem">Não consegui ler o <code>index.html</code> do CineEscolhe. Mantenha o CineTrunfo dentro da pasta do CineEscolhe (…/cinescolhe/cinetrunfo/) e abra pelo site publicado.</p>'}).finally(()=>document.body.classList.add('ready'));
 $('#sources').onchange=updNeed;
 $('#sources').onclick=e=>{if(e.target.closest('#drToggle'))$('#drawer').classList.toggle('open')};
-const q=new URLSearchParams(location.search).get('sala');
-if(q)$('#code').value=q.toUpperCase().slice(0,4);
+// primeira página: com link de convite, a ação principal é ENTRAR na sala
+function homeMode(invite){$('#inv').hidden=!invite;$('#invAct').hidden=!invite;$('#mainAct').hidden=invite;if(invite)$('#name').focus()}
+try{$('#name').value=localStorage.getItem('cinetrunfo_name')||''}catch(e){}
+const q=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(q.length===4){$('#code').value=q;$('#invCode').textContent=q;homeMode(true)}
+$('#bJoinInv').onclick=joinRoom;
+$('#bOwn').onclick=()=>{$('#code').value='';homeMode(false)};
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter'&&(!$('#invAct').hidden||$('#code').value.trim().length===4))joinRoom()});
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 </script>
 </body>
 </html>
