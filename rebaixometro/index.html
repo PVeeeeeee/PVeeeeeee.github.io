@@ -73,8 +73,10 @@ body.is-admin .adminbar{display:flex}
 .mteams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
 .side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
 .crest{width:clamp(38px,19cqi,68px);height:clamp(38px,19cqi,68px);object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
-.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;text-align:center}
-.nm{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(13px,5.2cqi,19px);line-height:1.05;overflow-wrap:normal;word-break:normal;hyphens:none}
+.names{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-top:6px}
+.names .nm{display:flex;justify-content:center;white-space:nowrap;text-align:center}
+.names .ghost{visibility:hidden;height:0;overflow:hidden}
+.nm{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(12px,4cqi,18px);line-height:1.05;overflow-wrap:normal;word-break:normal;hyphens:none}
 .sc{display:flex;align-items:center;gap:clamp(4px,2cqi,10px);font-family:var(--disp);font-weight:800;font-size:clamp(40px,17cqi,62px);line-height:1;font-variant-numeric:tabular-nums}
 .sc i{font-style:normal;color:var(--dim);font-size:.55em;font-weight:600}
 .sc b{display:inline-block;min-width:.6em;text-align:center}
@@ -85,7 +87,7 @@ body.is-admin .adminbar{display:flex}
 .match.compact .crest{width:clamp(30px,13cqi,44px);height:clamp(30px,13cqi,44px)}
 .match.compact .sc{font-size:clamp(34px,13cqi,48px)}
 .match.compact .mteams{margin-top:4px}
-.match.compact .nm{font-size:clamp(13px,4.4cqi,17px)}
+.match.compact .nm{font-size:clamp(12px,3.8cqi,16px)}
 .match.compact .names{margin-top:2px}
 .match.compact .mteams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 
@@ -503,7 +505,7 @@ document.addEventListener("error", e => {
 function cardHTML(m, compact){
   const h = TEAM[m.h], a = TEAM[m.a];
   const side = t => `<div class="side">${crestImg(t.id)}</div>`;
-  const names = `<div class="names"><span class="nm" title="${h.nome}">${h.curto}</span><span class="nm" title="${a.nome}">${a.curto}</span></div>`;
+  const names = `<div class="names"><span class="nm" title="${h.nome}">${h.curto}</span><span class="sc ghost" aria-hidden="true"><b>0</b><i>×</i><b>0</b></span><span class="nm" title="${a.nome}">${a.curto}</span></div>`;
   return `<article class="match ${compact ? "compact" : ""}" data-id="${m.id}" aria-label="${h.nome} contra ${a.nome}">
     <div class="mclock"><span class="dot"></span><span class="clk">00:00</span><span class="extra"></span><span class="phase"></span></div>
     <div class="mteams">${side(h)}<div class="sc"><b class="hs">0</b><i>×</i><b class="as">0</b></div>${side(a)}</div>${names}
