@@ -1,0 +1,24 @@
+name: CineContext - gerar filmes
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cinescolhe/watched.csv'
+      - 'cinescolhe/watchlist.csv'
+      - 'cinescolhe/cinecontext/gerar.mjs'
+permissions:
+  contents: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node cinescolhe/cinecontext/gerar.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cinescolhe/cinecontext/filmes.json cinescolhe/cinecontext/cache.json
+          git diff --cached --quiet || (git commit -m "CineContext: atualiza filmes" && git push)
