@@ -84,24 +84,52 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const RND = 'cinecontext_aleatorio';
-let films, pool, byId, secret, rank, state, mode, matches = [], sel = 0;
+let data, W, films, pool, byId, secret, rank, state, mode, matches = [], sel = 0;
 $('day').textContent = today.slice(8) + '/' + today.slice(5, 7);
 
-// proximidade: diretor 25, elenco 25, gênero 25, ano 15, nome 10
-const STOP = new Set('a o os as um uma de da do das dos e em no na the of and in to an part parte vol filme movie'.split(' '));
-const words = f => new Set(norm(f.t + ' ' + f.o).split(' ').filter(w => w.length > 1 && !STOP.has(w)));
-const common = (a, b) => [...a].filter(x => b.includes(x)).length;
-function score(a, b) {
-  const genre = common(a.g, b.g) / (new Set([...a.g, ...b.g]).size || 1);
-  const wb = words(b);
-  const name = (a.s && a.s === b.s) || [...words(a)].some(w => wb.has(w)) ? 1 : 0;
-  return (common(a.d, b.d) ? 25 : 0) + 25 * Math.min(1, common(a.c, b.c) / 3) + 25 * genre + 15 * Math.exp(-Math.abs(a.y - b.y) / 12) + 10 * name;
+// pontuação de parentesco (100 pontos); dado ausente vale zero
+const STOP = new Set('a o os as um uma de da do das dos e em no na nos nas para por com parte capitulo filme dia noite vida amor homem mulher the of and in on to for with an part chapter movie film day night life love man woman'.split(' '));
+const words = f => norm(f.t + ' ' + f.o).split(' ').filter(w => w.length > 1 && !STOP.has(w));
+const common = (a, b) => a.filter(x => b.includes(x));
+const sum = (list, w) => list.reduce((t, x) => t + (w[x] || 0), 0);
+const near = (diff, max) => Math.max(0, 1 - diff / max);
+function score(s, f) {
+  const k = sum(s.k, W.k), gu = sum([...new Set([...s.g, ...f.g])], W.g);
+  const [ls, lf] = [s.c[0], f.c[0]], cast = common(s.c, f.c);
+  const lead = ls && ls === lf ? 9 : f.c.includes(ls) || s.c.includes(lf) ? 4 : 0;
+  const others = 2 * cast.filter(x => !lead || (x !== ls && x !== lf)).length;
+  return (k ? 14 * Math.min(1, sum(common(s.k, f.k), W.k) / (0.4 * k)) : 0)
+    + Math.min(13, lead + Math.min(lead === 9 ? 4 : 8, others))
+    + (s.s && s.s === f.s ? 12 : 0)
+    + (common(s.d, f.d).length ? 12 : 0)
+    + (gu ? 11 * sum(common(s.g, f.g), W.g) / gu : 0)
+    + (common(s.w, f.w).length ? 6 : 0)
+    + 5 * near(Math.abs(s.y - f.y), 20)
+    + (s.g.length && f.g.length && s.g.includes(16) === f.g.includes(16) ? 5 : 0)
+    + Math.max(0, ...common(s.n, f.n).map(c => W.n[c] || 0))
+    + (common(s.a, f.a).length ? 5 : s.q && s.q === f.q ? s.q : 0)
+    + (common(s.e, f.e).length ? 4 : 0)
+    + (s.v && f.v ? 2 * near(Math.abs(Math.log10(s.v / f.v)), 1) : 0)
+    + (s.l && s.l === f.l ? 2 : 0)
+    + (common(s.m, f.m).length ? 2 : 0)
+    + (s.r && f.r ? near(Math.abs(s.r - f.r), 3) : 0)
+    + (common(words(s), words(f)).length ? 1 : 0);
 }
-function hash(s) {
-  let h = 2166136261;
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
-  return h >>> 0;
+
+// ordem fixa dos filmes do dia; acabando a lista, embaralha de novo mantendo os blocos
+function daily() {
+  const day = Math.max(0, Math.round((Date.parse(today) - Date.parse(data.start)) / 864e5));
+  const len = data.order.length, cycle = Math.floor(day / len);
+  let order = data.order;
+  if (cycle) {
+    let seed = cycle;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const groups = [0, 1].map(br => order.filter(id => data.br.includes(id) === !!br));
+    groups.forEach(g => { for (let i = g.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [g[i], g[j]] = [g[j], g[i]]; } });
+    const [a, b] = groups; order = [];
+    while (a.length || b.length) { const block = a.splice(0, 30); if (b.length) block.splice(rnd() * (block.length + 1) | 0, 0, b.pop()); order.push(...block); }
+  }
+  return byId.get(order[day % len]) || pool[day % pool.length];
 }
 
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -116,8 +144,9 @@ function start(newRandom) {
   $('lobby').hidden = playing; $('game').hidden = $('back').hidden = !playing;
   if (!playing) return;
   if (mode === 'dia') {
-    secret = pool.reduce((a, b) => hash(today + b.id) < hash(today + a.id) ? b : a);
-    state = read('cinecontext_' + today) || fresh(secret.id);
+    secret = daily();
+    state = read('cinecontext_' + today);
+    if (state?.id !== secret.id) state = fresh(secret.id);
     $('mode').textContent = 'Filme do dia, ' + today.split('-').reverse().join('/');
   } else {
     const old = read(RND);
@@ -129,8 +158,9 @@ function start(newRandom) {
     }
     $('mode').textContent = 'Modo de filmes aleatórios';
   }
+  const gap = f => Math.abs(Math.log((f.v || 1) / (secret.v || 1)));
   const scores = new Map(films.map(f => [f.id, f === secret ? Infinity : score(secret, f)]));
-  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || b.v - a.v || a.id - b.id).map((f, i) => [f.id, i + 1]));
+  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || gap(a) - gap(b) || Math.abs(a.r - secret.r) - Math.abs(b.r - secret.r) || a.id - b.id).map((f, i) => [f.id, i + 1]));
   state.g = state.g.filter(id => byId.has(id));
   if (!byId.has(state.last)) state.last = 0;
   $('in').value = $('msg').textContent = ''; $('sug').innerHTML = ''; matches = [];
@@ -196,12 +226,12 @@ $('again').onclick = () => start(true);
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
 onhashchange = () => start();
 
-fetch('filmes.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
-  films = data;
+fetch('filmes.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(json => {
+  if (!json.films) throw 0;
+  data = json; W = data.W; films = data.films;
   films.forEach(f => f.key = norm(f.t + ' ' + f.o));
   byId = new Map(films.map(f => [f.id, f]));
-  pool = films.filter(f => f.v >= 1000 && f.d.length && f.c.length);
-  if (!pool.length) pool = films;
+  pool = data.pool.map(id => byId.get(id)).filter(Boolean);
   document.querySelectorAll('[data-go]').forEach(b => b.disabled = false);
   $('load').hidden = true;
   start();
