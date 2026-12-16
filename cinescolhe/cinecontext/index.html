@@ -3,73 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CINECONTEXT — o filme do dia</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<title>CINECONTEXT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1015;--card:#181a20;--line:#2a2e39;--primary:#a29bfe;--text:#f3f4f6;--mute:#9ca3af}
+:root{--bg:#0f1015;--card:#181a20;--line:#2a2e39;--primary:#a29bfe;--gold:#ffd166;--text:#f3f4f6;--mute:#9ca3af}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:16px/1.5 Inter,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.2rem;border-bottom:1px solid var(--line)}
-a{color:var(--primary);text-decoration:none;font-weight:600}
-h1{font:700 1.35rem Cinzel,serif;color:var(--primary)}
-main{max-width:520px;margin:0 auto;padding:1rem}
-.info{color:var(--mute);margin-bottom:.8rem}
+[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(ellipse 80% 45% at 50% 0,#2b2752,transparent),var(--bg);color:var(--text);font:16px/1.5 Inter,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:620px;margin:0 auto;padding:1rem}
+a{color:var(--mute);text-decoration:none;font-weight:600;font-size:.9rem}
+a:hover{color:var(--text)}
+main{max-width:620px;margin:0 auto;padding:0 1rem 3rem}
+h1{font:900 clamp(2rem,9vw,3.2rem)/1.1 Cinzel,serif;text-align:center;margin:1.5rem 0 .5rem;text-shadow:0 0 28px #a29bfe88}
+.sub{text-align:center;color:var(--mute);margin-bottom:2rem}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.55rem 1.2rem;font-weight:600}
+button:hover:not(:disabled),button.sel{border-color:var(--primary)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+/* ingressos */
+.ticket{display:grid;grid-template-columns:1fr 92px;width:100%;text-align:left;border:0;padding:0;margin-bottom:1rem;border-radius:16px;color:#17131f;background:var(--gold);transition:transform .2s;
+  -webkit-mask:radial-gradient(circle 11px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 11px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ticket.rnd{background:var(--primary)}
+.ticket:hover{transform:translateY(-3px)}
+.ticket span{padding:1.3rem 1.2rem}
+.ticket b{display:block;font:700 1.35rem Cinzel,serif}
+.ticket em{display:flex;align-items:center;justify-content:center;border-left:2px dashed #17131f66;font:700 1.5rem Cinzel,serif;font-style:normal}
+/* jogo */
+.stats{display:flex;justify-content:center;gap:2.5rem;margin:.5rem 0 1.2rem;text-align:center;color:var(--mute);font-size:.85rem}
+.stats b{display:block;font:700 1.8rem Cinzel,serif;color:var(--text)}
 .box{position:relative}
-input{width:100%;padding:.9rem 1rem;font:inherit;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px}
-input:focus{outline:0;border-color:var(--primary)}
-#sug{position:absolute;left:0;right:0;z-index:5;background:var(--card);border-radius:12px;max-height:300px;overflow:auto;box-shadow:0 12px 30px #000c}
-button{font:inherit;cursor:pointer;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem}
-button:hover,button:focus-visible,button.sel{border-color:var(--primary)}
-#sug button{display:block;width:100%;text-align:left;border-radius:0;border-width:0 0 1px}
-#sug button.sel{background:#2b2a4a}
-.acts{display:flex;gap:.5rem;margin:.7rem 0}
-#msg{min-height:1.5rem;margin:.5rem 0}
-.row{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;margin-bottom:.4rem;background:var(--card);border:2px solid transparent;border-radius:10px;font-weight:600}
-.row i{position:absolute;inset:0 auto 0 0;opacity:.45}
-.row span{position:relative}
-.row.new{border-color:var(--text)}
-#win{text-align:center;margin:.8rem 0}
-#win img{width:150px;border-radius:10px;margin:.6rem auto;display:block}
+input{width:100%;padding:1rem 1.3rem;font:inherit;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:999px}
+input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px #a29bfe33}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--card);border-radius:16px;max-height:320px;overflow:auto;box-shadow:0 16px 40px #000d}
+#sug button{display:block;width:100%;text-align:left;border:0;border-radius:0;font-weight:400}
+#sug button.sel,#sug button:hover{background:#2e2b52}
+.acts{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:.9rem 0}
+#msg{text-align:center;color:var(--gold);min-height:1.5rem}
+.row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:.8rem;padding:.5rem .8rem .7rem .5rem;margin-bottom:.5rem;background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+.row img{width:40px;height:60px;object-fit:cover;border-radius:6px;background:var(--line)}
+.row b{font-weight:600;line-height:1.3}
+.row small{display:block;color:var(--mute);font-weight:400}
+.row strong{font:700 1.3rem Cinzel,serif;color:var(--c)}
+.row i{position:absolute;left:0;bottom:0;height:4px;background:var(--c)}
+.row.new{border-color:var(--primary)}
+#last{margin-bottom:1rem}
+#win{text-align:center;margin:0 0 1.5rem;font:700 1.4rem Cinzel,serif}
+#win img{width:190px;border-radius:14px;margin:.8rem auto;display:block;box-shadow:0 0 45px #ffd16655}
+#win p{font:600 1rem Inter,sans-serif;margin-bottom:.8rem}
+@media (prefers-reduced-motion:reduce){.ticket{transition:none}}
 </style>
 </head>
 <body>
-<header><a href="../">CINESCOLHE</a><h1>CINECONTEXT</h1></header>
+<header><a href="../">Voltar ao CineEscolhe</a><a href="#" id="back" hidden>Trocar de modo</a></header>
 <main>
-  <p class="info" id="info">Carregando filmes…</p>
-  <div class="box">
-    <input id="in" placeholder="Digite um filme" autocomplete="off" disabled aria-label="Filme">
-    <div id="sug"></div>
-  </div>
-  <div class="acts"><button id="hint">Dica</button><button id="quit">Desistir</button></div>
-  <div id="win"></div>
-  <p id="msg" role="status"></p>
-  <div id="last"></div>
-  <div id="list"></div>
+  <h1>CineContext</h1>
+  <section id="lobby">
+    <p class="sub">Descubra o filme secreto. Quanto menor o número do seu palpite, mais perto você está.</p>
+    <button class="ticket" data-go="dia" disabled><span><b>Filme do dia</b>Um filme por dia, o mesmo para todo mundo.</span><em id="day"></em></button>
+    <button class="ticket rnd" data-go="aleatorio" disabled><span><b>Filmes aleatórios</b>Jogue quantas partidas quiser.</span><em>∞</em></button>
+    <p class="sub" id="load">Carregando filmes…</p>
+  </section>
+  <section id="game" hidden>
+    <p class="sub" id="mode"></p>
+    <div class="stats"><div><b id="ng"></b>palpites</div><div><b id="nh"></b>dicas</div><div><b id="best"></b>melhor posição</div></div>
+    <div id="win"></div>
+    <div class="box" id="box">
+      <input id="in" placeholder="Digite o nome de um filme" autocomplete="off" aria-label="Filme">
+      <div id="sug"></div>
+    </div>
+    <div class="acts"><button id="hint">Pedir dica</button><button id="quit">Desistir</button><button id="again" hidden>Sortear outro filme</button></div>
+    <p id="msg" role="status"></p>
+    <div id="last"></div>
+    <div id="list"></div>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
-const KEY = 'cinecontext_' + today;
-let films, byId, secret, rank, state = { g: [], hints: 0, quit: false, last: 0 }, matches = [], sel = 0;
-try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch {}
+const RND = 'cinecontext_aleatorio';
+let films, pool, byId, secret, rank, state, mode, matches = [], sel = 0;
+$('day').textContent = today.slice(8) + '/' + today.slice(5, 7);
 
-// ---- proximidade: diretor 25, elenco 25, gênero 25, ano 15, nome 10 ----
+// proximidade: diretor 25, elenco 25, gênero 25, ano 15, nome 10
 const STOP = new Set('a o os as um uma de da do das dos e em no na the of and in to an part parte vol filme movie'.split(' '));
 const words = f => new Set(norm(f.t + ' ' + f.o).split(' ').filter(w => w.length > 1 && !STOP.has(w)));
 const common = (a, b) => [...a].filter(x => b.includes(x)).length;
 function score(a, b) {
   const genre = common(a.g, b.g) / (new Set([...a.g, ...b.g]).size || 1);
-  const director = common(a.d, b.d) ? 1 : 0;
-  const cast = Math.min(1, common(a.c, b.c) / 3);
-  const year = Math.exp(-Math.abs(a.y - b.y) / 12);
   const wb = words(b);
   const name = (a.s && a.s === b.s) || [...words(a)].some(w => wb.has(w)) ? 1 : 0;
-  return 25 * director + 25 * cast + 25 * genre + 15 * year + 10 * name;
+  return (common(a.d, b.d) ? 25 : 0) + 25 * Math.min(1, common(a.c, b.c) / 3) + 25 * genre + 15 * Math.exp(-Math.abs(a.y - b.y) / 12) + 10 * name;
 }
-
-// mesmo filme para todos no dia; acrescentar filmes às listas quase nunca o troca
 function hash(s) {
   let h = 2166136261;
   for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -77,32 +104,60 @@ function hash(s) {
   return h >>> 0;
 }
 
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecontext_' + today : RND, JSON.stringify(state)); } catch {} };
+const fresh = id => ({ id, g: [], hints: 0, quit: false, last: 0 });
 const ended = () => state.quit || state.g.includes(secret.id);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+const color = r => r <= 100 ? '#3ddc84' : r <= 500 ? '#ffb020' : '#ff5c5c';
+
+function start(newRandom) {
+  mode = location.hash.slice(1);
+  const playing = !!films && (mode === 'dia' || mode === 'aleatorio');
+  $('lobby').hidden = playing; $('game').hidden = $('back').hidden = !playing;
+  if (!playing) return;
+  if (mode === 'dia') {
+    secret = pool.reduce((a, b) => hash(today + b.id) < hash(today + a.id) ? b : a);
+    state = read('cinecontext_' + today) || fresh(secret.id);
+    $('mode').textContent = 'Filme do dia, ' + today.split('-').reverse().join('/');
+  } else {
+    const old = read(RND);
+    if (!newRandom && old && byId.has(old.id)) { state = old; secret = byId.get(old.id); }
+    else {
+      const options = pool.filter(f => f !== secret);
+      secret = options[Math.floor(Math.random() * options.length)] || pool[0];
+      state = fresh(secret.id); save();
+    }
+    $('mode').textContent = 'Modo de filmes aleatórios';
+  }
+  const scores = new Map(films.map(f => [f.id, f === secret ? Infinity : score(secret, f)]));
+  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || b.v - a.v || a.id - b.id).map((f, i) => [f.id, i + 1]));
+  state.g = state.g.filter(id => byId.has(id));
+  if (!byId.has(state.last)) state.last = 0;
+  $('in').value = $('msg').textContent = ''; $('sug').innerHTML = ''; matches = [];
+  render();
+}
 
 function row(id) {
   const f = byId.get(id), r = rank.get(id);
-  const color = r <= 100 ? '#2ecc71' : r <= 500 ? '#f39c12' : '#e74c3c';
   const width = Math.max(3, 100 * (1 - Math.log(r) / Math.log(films.length + 1)));
-  return `<div class="row${id === state.last ? ' new' : ''}"><i style="width:${width}%;background:${color}"></i><span>${esc(f.t)} (${f.y})</span><span>${r}</span></div>`;
+  return `<div class="row${id === state.last ? ' new' : ''}" style="--c:${color(r)}">
+    <img ${f.p ? `src="https://image.tmdb.org/t/p/w92${f.p}"` : ''} alt="">
+    <b>${esc(f.t)}<small>${f.y}</small></b><strong>${r}</strong><i style="width:${width}%"></i></div>`;
 }
 
 function render() {
-  const sorted = [...state.g].sort((a, b) => rank.get(a) - rank.get(b));
-  $('info').textContent = `Filme de ${today.split('-').reverse().join('/')}. Palpites: ${state.g.length}. Dicas: ${state.hints}. Quanto menor o número, mais perto (1 é o filme).`;
-  $('list').innerHTML = sorted.map(row).join('');
-  $('last').innerHTML = state.last && !ended() ? row(state.last) + '<br>' : '';
   const done = ended();
-  $('in').disabled = $('hint').disabled = $('quit').disabled = done;
-  $('win').innerHTML = done ? `<b>${state.quit ? 'O filme era' : 'Você acertou!'}</b>
+  $('ng').textContent = state.g.length;
+  $('nh').textContent = state.hints;
+  $('best').textContent = state.g.length ? Math.min(...state.g.map(id => rank.get(id))) : '–';
+  $('list').innerHTML = [...state.g].sort((a, b) => rank.get(a) - rank.get(b)).map(row).join('');
+  $('last').innerHTML = state.last && !done ? row(state.last) : '';
+  $('box').hidden = $('hint').hidden = $('quit').hidden = done;
+  $('quit').textContent = 'Desistir';
+  $('again').hidden = !(done && mode === 'aleatorio');
+  $('win').innerHTML = done ? `${state.quit ? 'O filme era' : 'Você acertou!'}
     ${secret.p ? `<img src="https://image.tmdb.org/t/p/w342${secret.p}" alt="">` : ''}
-    <p>${esc(secret.t)} (${secret.y})</p><button id="share">Copiar resultado</button>` : '';
-  if (done) $('share').onclick = () => {
-    const n = [0, 0, 0];
-    state.g.forEach(id => { const r = rank.get(id); n[r <= 100 ? 0 : r <= 500 ? 1 : 2]++; });
-    const txt = `CINECONTEXT ${today}\n${state.quit ? 'Desisti' : 'Acertei'} com ${state.g.length} palpites e ${state.hints} dicas\n🟩 ${n[0]} 🟧 ${n[1]} 🟥 ${n[2]}`;
-    navigator.clipboard.writeText(txt).then(() => $('msg').textContent = 'Resultado copiado.', () => $('msg').textContent = txt);
-  };
+    <p>${esc(secret.t)} (${secret.y})${mode === 'dia' ? '<br>Volte amanhã para um filme novo.' : ''}</p>` : '';
 }
 
 function guess(id) {
@@ -111,16 +166,14 @@ function guess(id) {
   if (!state.g.includes(id)) state.g.push(id);
   state.last = id; save(); render();
 }
-
-function suggest() {
-  const q = norm($('in').value);
-  matches = q ? films.filter(f => f.key.includes(q)).sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.v - a.v).slice(0, 8) : [];
-  sel = 0; drawSug();
-}
 function drawSug() {
   $('sug').innerHTML = matches.map((f, i) => `<button type="button" class="${i === sel ? 'sel' : ''}" data-id="${f.id}">${esc(f.t)} (${f.y})</button>`).join('');
 }
-$('in').oninput = suggest;
+$('in').oninput = () => {
+  const q = norm($('in').value);
+  matches = q ? films.filter(f => f.key.includes(q)).sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.v - a.v).slice(0, 8) : [];
+  sel = 0; drawSug();
+};
 $('in').onkeydown = e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -129,34 +182,30 @@ $('in').onkeydown = e => {
   if (e.key === 'Enter' && matches[sel]) guess(matches[sel].id);
 };
 $('sug').onclick = e => { const b = e.target.closest('[data-id]'); if (b) guess(+b.dataset.id); };
-
 $('hint').onclick = () => {
-  const best = Math.min(1000, ...state.g.map(id => rank.get(id)));
-  let target = Math.max(2, Math.floor(best / 2));
+  let target = Math.max(2, Math.floor(Math.min(1000, ...state.g.map(id => rank.get(id))) / 2));
   while (target <= films.length && state.g.some(id => rank.get(id) === target)) target++;
   const f = films.find(f => rank.get(f.id) === target);
   if (f) { state.hints++; guess(f.id); }
 };
-$('quit').onclick = e => {
-  if (e.target.textContent !== 'Confirmar desistência') { e.target.textContent = 'Confirmar desistência'; return; }
+$('quit').onclick = () => {
+  if ($('quit').textContent === 'Desistir') { $('quit').textContent = 'Confirmar desistência'; return; }
   state.quit = true; save(); render();
 };
+$('again').onclick = () => start(true);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+onhashchange = () => start();
 
 fetch('filmes.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
   films = data;
   films.forEach(f => f.key = norm(f.t + ' ' + f.o));
   byId = new Map(films.map(f => [f.id, f]));
-  // o sorteio usa só filmes mais conhecidos, para o jogo ser adivinhável
-  let pool = films.filter(f => f.v >= 1000 && f.d.length && f.c.length);
+  pool = films.filter(f => f.v >= 1000 && f.d.length && f.c.length);
   if (!pool.length) pool = films;
-  secret = pool.reduce((a, b) => hash(today + b.id) < hash(today + a.id) ? b : a);
-  const scores = new Map(films.map(f => [f.id, f === secret ? Infinity : score(secret, f)]));
-  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || b.v - a.v || a.id - b.id).map((f, i) => [f.id, i + 1]));
-  state.g = state.g.filter(id => byId.has(id));
-  if (!byId.has(state.last)) state.last = 0;
-  $('in').disabled = false;
-  render();
-}).catch(() => $('info').textContent = 'Não encontrei o filmes.json. Rode o gerar.mjs (ou a ação no GitHub) e publique o arquivo.');
+  document.querySelectorAll('[data-go]').forEach(b => b.disabled = false);
+  $('load').hidden = true;
+  start();
+}).catch(() => $('load').textContent = 'Não encontrei o filmes.json. Rode a ação no GitHub e publique o arquivo.');
 </script>
 </body>
 </html>
