@@ -116,13 +116,13 @@ function scoreParts(s, f) {
   const lead = ls && ls === lf ? 9 : f.c.includes(ls) || s.c.includes(lf) ? 4 : 0;
   const others = 2 * cast.filter(x => !lead || (x !== ls && x !== lf)).length;
   return {
-    kw: k ? 14 * Math.min(1, sum(common(s.k, f.k), W.k) / (0.4 * k)) : 0,
+    kw: k ? 22 * Math.min(1, sum(common(s.k, f.k), W.k) / (0.4 * k)) : 0,
     cast: Math.min(13, lead + Math.min(lead === 9 ? 4 : 8, others)),
     fr: s.s && s.s === f.s ? 12 : 0,
     dir: common(s.d, f.d).length ? 12 : 0,
     gen: gu ? 11 * sum(common(s.g, f.g), W.g) / gu : 0,
-    wri: common(s.w, f.w).length ? 6 : 0,
-    year: 5 * near(Math.abs(s.y - f.y), 20),
+    wri: common(s.w, f.w).length ? 3 : 0,
+    year: 0, // o ano só desempata (ver a ordenação)
     anim: s.g.length && f.g.length && s.g.includes(16) === f.g.includes(16) ? 5 : 0,
     country: Math.max(0, ...common(s.n, f.n).map(c => W.n[c] || 0)),
     src: common(s.a, f.a).length ? 5 : s.q && s.q === f.q ? s.q : 0,
@@ -135,7 +135,7 @@ function scoreParts(s, f) {
   };
 }
 const score = (s, f) => Object.values(scoreParts(s, f)).reduce((t, x) => t + x, 0);
-const MAX = { kw: 14, cast: 13, fr: 12, dir: 12, gen: 11, wri: 6, year: 5, anim: 5, country: 5, src: 5, studio: 4, votes: 2, lang: 2, music: 2, rate: 1, title: 1 };
+const MAX = { kw: 22, cast: 13, fr: 12, dir: 12, gen: 11, wri: 3, year: 0, anim: 5, country: 5, src: 5, studio: 4, votes: 2, lang: 2, music: 2, rate: 1, title: 1 };
 
 // páginas ocultas: #lista (base) e #dia-nota / #aleatorio-nota (jogo com a pontuação aberta)
 const API = 'https://cinescolhe-tmdb.pvitorss2004.workers.dev', details = new Map();
@@ -161,13 +161,13 @@ async function fillDebug() {
       const [A, B] = await Promise.all([load(secret), load(f)]);
       const nm = (t, id) => B[t][id] || A[t][id] || id;
       const chip = (txt, on) => `<span class="${on ? 'on' : ''}">${esc(txt)}</span>`;
-      const ln = (key, label, chips) => `<div class="ln"><b>${label} · ${P[key].toFixed(1)}/${MAX[key]}</b>${chips || '<em>sem dado</em>'}</div>`;
+      const ln = (key, label, chips) => `<div class="ln"><b>${label} · ${MAX[key] ? `${P[key].toFixed(1)}/${MAX[key]}` : 'só desempate'}</b>${chips || '<em>sem dado</em>'}</div>`;
       const list = key => { const [, label, fld, t] = LISTS.find(x => x[0] === key); return ln(key, label, f[fld].map(id => chip(nm(t, id), secret[fld].includes(id))).join('')); };
       const total = Object.values(P).reduce((t, x) => t + x, 0);
       el.innerHTML = `<h3>${total.toFixed(2)} / 100 pontos</h3>` + list('kw') + list('cast')
         + ln('fr', 'Franquia', f.s ? chip(B.fr || 'coleção ' + f.s, f.s === secret.s) : '')
         + list('dir') + list('gen') + list('wri')
-        + ln('year', 'Ano', chip(`${f.y} (secreto ${secret.y})`, P.year > 0))
+        + ln('year', 'Ano', chip(`${f.y} (secreto ${secret.y})`, f.y === secret.y))
         + ln('anim', 'Animação ou live-action', chip(f.g.includes(16) ? 'Animação' : 'Live-action', P.anim > 0))
         + list('country') + list('src')
         + ln('studio', 'Estúdio', f.e.map(id => chip(nm('e', id), secret.e.includes(id))).join(''))
@@ -235,7 +235,7 @@ function start(newRandom) {
   }
   const gap = f => Math.abs(Math.log((f.v || 1) / (secret.v || 1)));
   const scores = new Map(films.map(f => [f.id, f === secret ? Infinity : score(secret, f)]));
-  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || gap(a) - gap(b) || Math.abs(a.r - secret.r) - Math.abs(b.r - secret.r) || a.id - b.id).map((f, i) => [f.id, i + 1]));
+  rank = new Map([...films].sort((a, b) => scores.get(b.id) - scores.get(a.id) || Math.abs(a.y - secret.y) - Math.abs(b.y - secret.y) || gap(a) - gap(b) || Math.abs(a.r - secret.r) - Math.abs(b.r - secret.r) || a.id - b.id).map((f, i) => [f.id, i + 1]));
   state.g = state.g.filter(id => byId.has(id));
   if (!byId.has(state.last)) state.last = 0;
   $('in').value = $('msg').textContent = ''; $('sug').innerHTML = ''; matches = [];
