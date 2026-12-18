@@ -47,8 +47,8 @@ input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px #a29bfe33
 .row strong{font:700 1.3rem Cinzel,serif;color:var(--c)}
 .row i{position:absolute;left:0;bottom:0;height:4px;background:var(--c)}
 .row.new{border-color:var(--primary)}
-.row.ghost{border:2px dashed var(--gold);background:repeating-linear-gradient(135deg,#ffd16614 0 10px,#0000 10px 20px),var(--card)}
-.row.ghost small{color:var(--gold);font-weight:600}
+.row.ghost{border:1px dashed #ffd16655;background:#ffd16608}
+.row.ghost small{color:#c9b57a}
 #last{margin-bottom:1rem}
 #win{text-align:center;margin:0 0 1.5rem;font:700 1.4rem Cinzel,serif}
 #win img{width:190px;border-radius:14px;margin:.8rem auto;display:block;box-shadow:0 0 45px #ffd16655}
@@ -249,7 +249,7 @@ function row(id) {
   const width = Math.max(3, 100 * (1 - Math.log(r) / Math.log(films.length + 1)));
   return `<div class="row${id === state.last ? ' new' : ''}${ghosts.has(id) ? ' ghost' : ''}" style="--c:${color(r)}">
     <img ${f.p ? `src="https://image.tmdb.org/t/p/w92${f.p}"` : ''} alt="">
-    <b>${esc(f.t)}<small>${f.y}${ghosts.has(id) ? ' · ✦ entre os 20 mais próximos' : ''}</small></b><strong>${r}</strong><i style="width:${width}%"></i>${debug ? `<div class="dbg" data-id="${id}">Carregando…</div>` : ''}</div>`;
+    <b>${esc(f.t)}<small>${f.y}${ghosts.has(id) ? ' · ✦ top 10' : ''}</small></b><strong>${r}</strong><i style="width:${width}%"></i>${debug ? `<div class="dbg" data-id="${id}">Carregando…</div>` : ''}</div>`;
 }
 
 function render() {
@@ -257,7 +257,7 @@ function render() {
   $('ng').textContent = state.g.length;
   $('nh').textContent = state.hints;
   $('best').textContent = state.g.length ? Math.min(...state.g.map(id => rank.get(id))) : '–';
-  ghosts = new Set(done ? films.filter(f => rank.get(f.id) > 1 && rank.get(f.id) <= 21 && !state.g.includes(f.id)).map(f => f.id) : []);
+  ghosts = new Set(done ? films.filter(f => rank.get(f.id) > 1 && rank.get(f.id) <= 11 && !state.g.includes(f.id)).map(f => f.id) : []);
   $('list').innerHTML = [...state.g, ...ghosts].sort((a, b) => rank.get(a) - rank.get(b)).map(row).join('');
   $('last').innerHTML = state.last && !done ? row(state.last) : '';
   $('mode').textContent = $('mode').textContent.replace(/ · notas.*/, '') + (debug ? ' · notas visíveis' : '');
@@ -267,7 +267,7 @@ function render() {
   $('again').hidden = !(done && mode === 'aleatorio');
   $('win').innerHTML = done ? `${state.quit ? 'O filme era' : 'Você acertou!'}
     ${secret.p ? `<img src="https://image.tmdb.org/t/p/w342${secret.p}" alt="">` : ''}
-    <p>${esc(secret.t)} (${secret.y})${mode === 'dia' ? '<br>Volte amanhã para um filme novo.' : ''}</p><p style="color:var(--gold);font-size:.85rem">✦ Os cartões tracejados são os 20 mais próximos que você não chutou.</p>` : '';
+    <p>${esc(secret.t)} (${secret.y})${mode === 'dia' ? '<br>Volte amanhã para um filme novo.' : ''}</p><p style="color:var(--mute);font-size:.85rem">✦ Os cartões tracejados são os 10 mais próximos que você não chutou.</p>` : '';
 }
 
 function guess(id) {
