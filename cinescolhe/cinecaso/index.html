@@ -73,7 +73,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const START = '2026-12-20', RND = 'cinecaso_aleatorio';
-let films, byId, secret, state, mode, matches = [], sel = 0;
+let films, all, byId, secret, state, mode, matches = [], sel = 0;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecaso_' + today : RND, JSON.stringify(state)); } catch {} };
@@ -81,8 +81,12 @@ const fresh = id => ({ id, g: [], quit: false });
 const ended = () => state.quit || state.g.includes(secret.id);
 const CLUES = ['dir', 'a1', 'a2', 'ano', 'g1', 'g2'];
 const LABEL = { dir: 'Diretor', a1: 'Ator principal', a2: 'Ator secundário', ano: 'Ano', g1: 'Gênero principal', g2: 'Gênero secundário' };
-const match = (f, s = secret) => ({ dir: f.d[0] === s.d[0], a1: f.a.some(a => a[0] === s.a[0][0]), a2: f.a.some(a => a[0] === s.a[1][0]),
-  ano: f.y === s.y, g1: f.g.includes(s.g[0]), g2: f.g.includes(s.g[1]) });
+// palpites vêm da base inteira (3.000); só os 1.000 de "films" (com fotos) podem ser o secreto
+const match = (f, s = secret) => {
+  const sb = byId.get(s.id), top = f.c.slice(0, 2);
+  return { dir: f.d.includes(s.d[0]), a1: top.includes(s.a[0][0]), a2: top.includes(s.a[1][0]),
+    ano: f.y === s.y, g1: f.g.includes(sb.g[0]), g2: f.g.includes(sb.g[1]) };
+};
 
 function start(again) {
   mode = location.hash.slice(1);
@@ -138,7 +142,7 @@ function guess(id) {
 const drawSug = () => $('sug').innerHTML = matches.map((f, i) => `<button type="button" class="${i === sel ? 'sel' : ''}" data-id="${f.id}">${esc(f.t)} (${f.y})</button>`).join('');
 $('in').oninput = () => {
   const q = norm($('in').value);
-  matches = q ? films.filter(f => f.key.includes(q)).sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.v - a.v).slice(0, 8) : [];
+  matches = q ? all.filter(f => f.key.includes(q)).sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.v - a.v).slice(0, 8) : [];
   sel = 0; drawSug();
 };
 $('in').onkeydown = e => {
@@ -150,10 +154,11 @@ $('quit').onclick = () => { if ($('quit').textContent === 'Desistir') { $('quit'
 $('again').onclick = () => start(true);
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
 onhashchange = () => start();
-fetch('cinecaso.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  films = d.films; films.forEach(f => f.key = norm(f.t)); byId = new Map(films.map(f => [f.id, f]));
+Promise.all(['cinecaso.json', '../cinecontext/filmes.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(([caso, base]) => {
+  all = base.films; all.forEach(f => f.key = norm(f.t)); byId = new Map(all.map(f => [f.id, f]));
+  films = caso.films.filter(f => byId.has(f.id));
   document.querySelectorAll('[data-go]').forEach(b => b.disabled = false); $('load').hidden = true; start();
-}).catch(() => $('load').textContent = 'Não encontrei o cinecaso.json. Rode a ação no GitHub.');
+}).catch(() => $('load').textContent = 'Não encontrei o cinecaso.json ou o filmes.json. Rode a ação no GitHub.');
 </script>
 </body>
 </html>
