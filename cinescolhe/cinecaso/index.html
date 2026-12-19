@@ -73,6 +73,7 @@ input{width:100%;padding:.9rem 1.1rem;font:inherit;background:var(--paper);color
     <div class="clues" id="clues"></div>
     <div id="acts"><button id="quit">Desistir</button> <button id="again" hidden>Novo caso</button></div>
     <p id="msg" role="status"></p>
+    <p id="auto" class="sub"></p>
     <div id="log"></div>
   </section>
 </main>
@@ -86,8 +87,15 @@ let shown = null, films, all, byId, casoById, secret, state, mode, matches = [],
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecaso_' + today : RND, JSON.stringify(state)); } catch {} };
-const fresh = id => ({ id, g: [], quit: false });
-const ended = () => state.quit || state.g.includes(secret.id);
+const AUTO = 3; // palpites seguidos sem revelar nada até uma carta girar sozinha
+const fresh = id => ({ id, g: [], quit: false, free: [], miss: 0 });
+const seenSet = () => {
+  const s = {};
+  state.g.forEach(id => { const m = match(byId.get(id)); CLUES.forEach(c => s[c] ||= m[c]); });
+  state.free.forEach(c => s[c] = true);
+  return s;
+};
+const ended = () => state.quit || state.g.includes(secret.id) || CLUES.every(c => seenSet()[c]); // todas viradas sem acertar = derrota
 const CLUES = ['dir', 'a1', 'a2', 'ano', 'g1', 'g2'];
 const GENRE = { 'Ação': ['#f3c9b8', '💥'], 'Aventura': ['#f1d9a0', '🧭'], 'Animação': ['#cfe6f5', '🎨'], 'Comédia': ['#f7e3a1', '😂'], 'Crime': ['#cdc8c3', '🕵️'], 'Drama': ['#d8cbe0', '🥀'], 'Família': ['#f6d6d9', '🏠'], 'Fantasia': ['#dcd0f2', '🔮'], 'História': ['#e0cfae', '📜'], 'Terror': ['#c9b4b4', '🩸'], 'Música': ['#cfe3d6', '🎵'], 'Mistério': ['#c3cfdb', '🔍'], 'Romance': ['#f5cfd9', '💌'], 'Ficção científica': ['#c2dfe6', '🚀'], 'Thriller': ['#cdbdb5', '⚡'], 'Guerra': ['#c9cdb8', '🎖️'], 'Faroeste': ['#ecc9a0', '🤠'], 'Cinema TV': ['#d6d6d6', '📺'] };
 const LABEL = { dir: 'Diretor', a1: 'Ator principal', a2: 'Ator secundário', ano: 'Ano', g1: 'Gênero principal', g2: 'Gênero secundário' };
@@ -117,14 +125,14 @@ function start(again) {
     $('mode').textContent = 'Caso aleatório';
   }
   state.g = state.g.filter(id => byId.has(id));
+  state.free ||= []; state.miss ||= 0;
   shown = null; // na primeira exibição, nenhuma carta anima
   $('in').value = $('msg').textContent = $('sug').innerHTML = ''; matches = [];
   render();
 }
 
 function render() {
-  const done = ended(), seen = {}, guesses = state.g.map(id => byId.get(id));
-  guesses.forEach(f => { const m = match(f); CLUES.forEach(c => seen[c] ||= m[c]); });
+  const done = ended(), seen = seenSet(), guesses = state.g.map(id => byId.get(id));
   const pic = p => p[2] ? `<img src="${IMG}w185${p[2]}" alt="">` : `<span class="ini">${esc(p[1][0])}</span>`;
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
   const dirs = secret.ds || [secret.d];
@@ -154,13 +162,27 @@ function render() {
   $('box').hidden = $('quit').hidden = done;
   $('again').hidden = !(done && mode === 'aleatorio');
   $('quit').textContent = 'Desistir';
-  if (done) $('msg').textContent = state.quit ? 'Caso arquivado sem solução.' : `Caso resolvido em ${state.g.length} palpite${state.g.length > 1 ? 's' : ''}!` + (mode === 'dia' ? ' Volte amanhã.' : '');
+  $('auto').textContent = done ? '' : `${AUTO} palpites seguidos sem pista giram uma carta sozinha (${state.miss}/${AUTO}).`;
+  if (done) $('msg').textContent = state.g.includes(secret.id) ? `Caso resolvido em ${state.g.length} palpite${state.g.length > 1 ? 's' : ''}!` + (mode === 'dia' ? ' Volte amanhã.' : '')
+    : state.quit ? 'Caso arquivado sem solução.' : 'Todas as pistas foram reveladas e o suspeito escapou. Você perdeu.';
 }
 
 function guess(id) {
   $('in').value = $('sug').innerHTML = ''; matches = [];
   if (state.g.includes(id)) { $('msg').textContent = 'Esse suspeito já foi interrogado.'; return; }
-  $('msg').textContent = ''; state.g.push(id); save(); render();
+  $('msg').textContent = '';
+  const before = seenSet();
+  state.g.push(id);
+  const after = seenSet();
+  let note = '';
+  if (CLUES.some(c => after[c] && !before[c])) state.miss = 0;
+  else if (++state.miss >= AUTO) {
+    const hidden = CLUES.filter(c => !after[c]);
+    if (hidden.length) { state.free.push(hidden[Math.random() * hidden.length | 0]); note = 'Sem pistas há um tempo: uma carta girou sozinha.'; }
+    state.miss = 0;
+  }
+  save(); render();
+  if (note && !ended()) $('msg').textContent = note;
 }
 const drawSug = () => $('sug').innerHTML = matches.map((f, i) => `<button type="button" class="${i === sel ? 'sel' : ''}" data-id="${f.id}">${esc(f.t)} (${f.y})</button>`).join('');
 $('in').oninput = () => {
