@@ -32,12 +32,13 @@ input{width:100%;padding:.9rem 1.1rem;font:inherit;background:var(--paper);color
 .pic{aspect-ratio:2/3;display:grid;place-items:center;overflow:hidden;background:#1b2a22;color:var(--brass);font:900 5rem 'Playfair Display',serif}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .photo p{color:var(--ink);font-size:.82rem;line-height:1.25;text-align:center;padding:9px 2px 3px}
+.clues{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;margin:1rem 0}
 .clue{width:128px;min-height:178px;padding:12px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:2px solid var(--brass);border-radius:4px;box-shadow:0 6px 0 -3px #0006}
 .clue.open{animation:pop .35s}
 .vis{height:84px;display:grid;place-items:center}
 .vis em{font:900 2.6rem 'Playfair Display',serif;font-style:normal;color:#9a8d6e}
 .vis .yr{font-size:2.2rem;color:var(--ink)}
-.gi{font-size:2.6rem;line-height:1}
+.gi{font-size:2.2rem;line-height:1;opacity:.8;filter:saturate(.55)}
 .duo{display:flex}
 .duo>*{width:62px;height:62px}.duo>*:only-child{width:84px;height:84px}
 .duo>*+*{margin-left:-14px}
@@ -126,7 +127,7 @@ function render() {
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
   const dirs = secret.ds || [secret.d];
   const card = (vis, name, label, style = '', cls = '') => `<div class="clue ${cls}" style="${style}"><div class="vis">${vis}</div><div class="nm">${name}</div><small>${label}</small></div>`;
-  const genre = (g, label) => { const [tint, icon] = GENRE[g] || ['#eadfc4', '🎬']; return card(`<span class="gi">${icon}</span>`, esc(g), label, `background:linear-gradient(160deg,${tint},#f6edd3 90%)`, 'open'); };
+  const genre = (g, label) => { const [tint, icon] = GENRE[g] || ['#eadfc4', '🎬']; return card(`<span class="gi">${icon}</span>`, esc(g), label, `background:color-mix(in srgb,${tint} 28%,#f6edd3)`, 'open'); };
   const open = {
     dir: () => card(`<div class="duo">${dirs.slice(0, 2).map(pic).join('')}</div>`, esc(list(dirs.map(d => d[1]))), dirs.length > 1 ? 'Diretores' : 'Diretor', '', 'open'),
     a1: () => card(`<div class="duo">${pic(secret.a[0])}</div>`, esc(secret.a[0][1]), LABEL.a1, '', 'open'),
