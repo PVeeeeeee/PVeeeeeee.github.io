@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINECASO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121c17;--paper:#eadfc4;--ink:#2a2118;--brass:#c9a24b;--red:#a63d2f;--mute:#9fae9f}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(70% 50% at 50% 0,#27382e,transparent),repeating-linear-gradient(45deg,#0000 0 6px,#ffffff05 6px 7px),var(--bg);color:var(--paper);font:16px/1.5 'Special Elite',Georgia,serif}
+header{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:1rem}
+a{color:var(--mute);text-decoration:none}a:hover{color:var(--paper)}
+main{max-width:900px;margin:0 auto;padding:0 1rem 3rem;text-align:center}
+h1{font:900 clamp(2.4rem,9vw,4rem)/1.1 'Playfair Display',serif;color:var(--brass);letter-spacing:.04em;text-shadow:0 2px 0 #000}
+.sub{color:var(--mute);margin:.4rem 0 1.6rem}
+button{font:inherit;cursor:pointer;color:var(--paper);background:#0003;border:1px solid var(--brass);border-radius:4px;padding:.5rem 1.1rem}
+button:hover:not(:disabled){background:var(--brass);color:var(--ink)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.file{display:block;width:100%;max-width:460px;margin:0 auto 1rem;padding:1.3rem;text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 22px 4px 4px;box-shadow:0 8px 0 -3px #0006}
+.file b{display:block;font:900 1.4rem 'Playfair Display',serif}
+.file:hover:not(:disabled){background:#f4eacf;color:var(--ink);transform:rotate(-.6deg)}
+.photo{position:relative;width:min(220px,60vw);aspect-ratio:2/3;margin:.5rem auto 1.5rem;background:var(--paper);padding:10px;border-radius:3px;rotate:-2deg;box-shadow:0 14px 30px #000a}
+.photo::before{content:"";position:absolute;top:-12px;left:50%;width:80px;height:24px;margin-left:-40px;background:#c9a24b99;rotate:3deg}
+.photo div{height:100%;display:grid;place-items:center;background:#1b2a22;color:var(--brass);font:900 5rem 'Playfair Display',serif}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo p{position:absolute;left:0;right:0;bottom:-2rem;color:var(--paper)}
+.box{position:relative;max-width:520px;margin:2.2rem auto 1.2rem}
+input{width:100%;padding:.9rem 1.1rem;font:inherit;background:var(--paper);color:var(--ink);border:2px solid var(--brass);border-radius:4px}
+#sug{position:absolute;left:0;right:0;top:100%;z-index:5;text-align:left;background:var(--paper);color:var(--ink);max-height:280px;overflow:auto;box-shadow:0 14px 30px #000c}
+#sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #0002;border-radius:0;color:var(--ink);background:none}
+#sug button.sel,#sug button:hover{background:var(--brass)}
+.clues{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:1rem 0}
+.clue{width:128px;min-height:150px;padding:8px;background:var(--paper);color:var(--ink);border-radius:4px;border:2px solid var(--brass);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.78rem;line-height:1.2;box-shadow:0 6px 0 -3px #0006}
+.clue small{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#6d5d3f}
+.clue em{font:900 2.6rem 'Playfair Display',serif;font-style:normal;color:#9a8d6e}
+.clue img{width:84px;height:84px;object-fit:cover;object-position:top;border-radius:50%;border:3px solid var(--ink)}
+.clue strong{font:900 1.2rem 'Playfair Display',serif}
+.clue.open{background:#f6edd3;animation:pop .35s}
+@keyframes pop{from{transform:scale(.85) rotate(-4deg)}}
+#msg{color:var(--brass);min-height:1.5rem}
+#log{text-align:left;max-width:520px;margin:1rem auto;border-top:1px dashed var(--brass);padding-top:.8rem}
+#log div{padding:.35rem 0;border-bottom:1px dotted #ffffff22}
+#log small{display:block;color:var(--mute)}
+#log b{color:var(--brass);font-weight:400}
+@media (max-width:640px){.clue{width:calc(33.3% - 8px)}}
+</style>
+</head>
+<body>
+<header><a href="../">← CineEscolhe</a><a href="#" id="back" hidden>Trocar de caso</a></header>
+<main>
+  <h1>CineCaso</h1>
+  <section id="lobby">
+    <p class="sub">Um filme foi escondido. Cada palpite revela pistas.</p>
+    <button class="file" data-go="dia" disabled><b>Caso do dia</b>Um filme por dia, o mesmo para todos.</button>
+    <button class="file" data-go="aleatorio" disabled><b>Caso aleatório</b>Quantos casos você quiser.</button>
+    <p class="sub" id="load">Abrindo o arquivo…</p>
+  </section>
+  <section id="game" hidden>
+    <p class="sub" id="mode"></p>
+    <div class="photo" id="photo"></div>
+    <div class="box" id="box"><input id="in" placeholder="Nome do filme suspeito" autocomplete="off" aria-label="Filme"><div id="sug"></div></div>
+    <div class="clues" id="clues"></div>
+    <div id="acts"><button id="quit">Desistir</button> <button id="again" hidden>Novo caso</button></div>
+    <p id="msg" role="status"></p>
+    <div id="log"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id), IMG = 'https://image.tmdb.org/t/p/';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
+const START = '2026-12-20', RND = 'cinecaso_aleatorio';
+let films, byId, secret, state, mode, matches = [], sel = 0;
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; };
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecaso_' + today : RND, JSON.stringify(state)); } catch {} };
+const fresh = id => ({ id, g: [], quit: false });
+const ended = () => state.quit || state.g.includes(secret.id);
+const CLUES = ['dir', 'a1', 'a2', 'ano', 'g1', 'g2'];
+const LABEL = { dir: 'Diretor', a1: 'Ator principal', a2: 'Ator secundário', ano: 'Ano', g1: 'Gênero principal', g2: 'Gênero secundário' };
+const match = (f, s = secret) => ({ dir: f.d[0] === s.d[0], a1: f.a.some(a => a[0] === s.a[0][0]), a2: f.a.some(a => a[0] === s.a[1][0]),
+  ano: f.y === s.y, g1: f.g.includes(s.g[0]), g2: f.g.includes(s.g[1]) });
+
+function start(again) {
+  mode = location.hash.slice(1);
+  const playing = !!films && (mode === 'dia' || mode === 'aleatorio');
+  $('lobby').hidden = playing; $('game').hidden = $('back').hidden = !playing;
+  if (!playing) return;
+  if (mode === 'dia') {
+    const order = [...films].sort((a, b) => hash('caso' + a.id) - hash('caso' + b.id));
+    const day = Math.max(0, Math.round((Date.parse(today) - Date.parse(START)) / 864e5));
+    secret = order[day % order.length];
+    state = read('cinecaso_' + today);
+    if (state?.id !== secret.id) state = fresh(secret.id);
+    $('mode').textContent = 'Caso do dia ' + today.split('-').reverse().join('/');
+  } else {
+    const old = read(RND);
+    if (!again && old && byId.has(old.id)) { state = old; secret = byId.get(old.id); }
+    else { secret = films[Math.random() * films.length | 0]; state = fresh(secret.id); save(); }
+    $('mode').textContent = 'Caso aleatório';
+  }
+  state.g = state.g.filter(id => byId.has(id));
+  $('in').value = $('msg').textContent = $('sug').innerHTML = ''; matches = [];
+  render();
+}
+
+function render() {
+  const done = ended(), seen = {}, guesses = state.g.map(id => byId.get(id));
+  guesses.forEach(f => { const m = match(f); CLUES.forEach(c => seen[c] ||= m[c]); });
+  const near = guesses.length ? guesses.reduce((a, b) => Math.abs(b.y - secret.y) < Math.abs(a.y - secret.y) ? b : a) : null;
+  const person = (p, label) => `<img src="${IMG}w185${p[2]}" alt=""><strong>${esc(p[1])}</strong><small>${label}</small>`;
+  const open = { dir: person(secret.d, 'Diretor'), a1: person(secret.a[0], 'Ator principal'), a2: person(secret.a[1], 'Ator secundário'),
+    ano: `<em>${secret.y}</em><small>Ano</small>`, g1: `<strong>${esc(secret.g[0])}</strong><small>Gênero principal</small>`, g2: `<strong>${esc(secret.g[1])}</strong><small>Gênero secundário</small>` };
+  $('clues').innerHTML = CLUES.map(c => {
+    if (seen[c] || done) return `<div class="clue open">${open[c]}</div>`;
+    const arrow = c === 'ano' && near ? (secret.y > near.y ? '▲' : '▼') : '?';
+    return `<div class="clue"><em>${arrow}</em><small>${LABEL[c]}${arrow !== '?' ? (arrow === '▲' ? ' · mais novo' : ' · mais antigo') : ''}</small></div>`;
+  }).join('');
+  $('photo').innerHTML = done ? `<img src="${IMG}w342${secret.p}" alt=""><p>${esc(secret.t)} (${secret.y})</p>` : '<div>?</div>';
+  $('log').innerHTML = guesses.length ? '<small>Diário de investigação</small>' + guesses.map(f => {
+    const hit = CLUES.filter(c => match(f)[c]).map(c => LABEL[c]);
+    return `<div>${esc(f.t)} (${f.y})<small>${hit.length ? '🔎 ' + hit.join(' · ') : 'Nenhuma pista'}</small></div>`;
+  }).reverse().join('') : '';
+  $('box').hidden = $('quit').hidden = done;
+  $('again').hidden = !(done && mode === 'aleatorio');
+  $('quit').textContent = 'Desistir';
+  if (done) $('msg').textContent = state.quit ? 'Caso arquivado sem solução.' : `Caso resolvido em ${state.g.length} palpite${state.g.length > 1 ? 's' : ''}!` + (mode === 'dia' ? ' Volte amanhã.' : '');
+}
+
+function guess(id) {
+  $('in').value = $('sug').innerHTML = ''; matches = [];
+  if (state.g.includes(id)) { $('msg').textContent = 'Esse suspeito já foi interrogado.'; return; }
+  $('msg').textContent = ''; state.g.push(id); save(); render();
+}
+const drawSug = () => $('sug').innerHTML = matches.map((f, i) => `<button type="button" class="${i === sel ? 'sel' : ''}" data-id="${f.id}">${esc(f.t)} (${f.y})</button>`).join('');
+$('in').oninput = () => {
+  const q = norm($('in').value);
+  matches = q ? films.filter(f => f.key.includes(q)).sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.v - a.v).slice(0, 8) : [];
+  sel = 0; drawSug();
+};
+$('in').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % (matches.length || 1); drawSug(); }
+  if (e.key === 'Enter' && matches[sel]) guess(matches[sel].id);
+};
+$('sug').onclick = e => { const b = e.target.closest('[data-id]'); if (b) guess(+b.dataset.id); };
+$('quit').onclick = () => { if ($('quit').textContent === 'Desistir') { $('quit').textContent = 'Confirmar'; return; } state.quit = true; save(); render(); };
+$('again').onclick = () => start(true);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+onhashchange = () => start();
+fetch('cinecaso.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  films = d.films; films.forEach(f => f.key = norm(f.t)); byId = new Map(films.map(f => [f.id, f]));
+  document.querySelectorAll('[data-go]').forEach(b => b.disabled = false); $('load').hidden = true; start();
+}).catch(() => $('load').textContent = 'Não encontrei o cinecaso.json. Rode a ação no GitHub.');
+</script>
+</body>
+</html>
