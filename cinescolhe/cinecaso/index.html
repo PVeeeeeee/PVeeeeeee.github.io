@@ -34,11 +34,13 @@ input{width:100%;padding:.9rem 1.1rem;font:inherit;background:var(--paper);color
 .photo p{color:var(--ink);font-size:.82rem;line-height:1.25;text-align:center;padding:9px 2px 3px}
 .clues{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;margin:1rem 0}
 .clue{width:128px;min-height:178px;padding:12px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:2px solid var(--brass);border-radius:4px;box-shadow:0 6px 0 -3px #0006}
-.clue.open{animation:pop .35s}
+.clue.pop{animation:pop .35s}
 .vis{height:84px;display:grid;place-items:center}
 .vis em{font:900 2.6rem 'Playfair Display',serif;font-style:normal;color:#9a8d6e}
 .vis .yr{font-size:2.2rem;color:var(--ink)}
-.gi{font-size:2.2rem;line-height:1;opacity:.8;filter:saturate(.55)}
+.clue.g{background:color-mix(in srgb,var(--t) 22%,#f6edd3);box-shadow:inset 0 0 0 4px #f6edd3,inset 0 0 0 5px color-mix(in srgb,var(--t) 55%,#2a2118),0 6px 0 -3px #0006}
+.clue.g .nm{letter-spacing:.05em}
+.gi{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#f6edd3;border:1px solid color-mix(in srgb,var(--t) 55%,#2a2118);font-size:1.7rem;line-height:1}
 .duo{display:flex}
 .duo>*{width:62px;height:62px}.duo>*:only-child{width:84px;height:84px}
 .duo>*+*{margin-left:-14px}
@@ -80,7 +82,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const START = '2026-12-20', RND = 'cinecaso_aleatorio';
-let films, all, byId, casoById, secret, state, mode, matches = [], sel = 0;
+let shown = null, films, all, byId, casoById, secret, state, mode, matches = [], sel = 0;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecaso_' + today : RND, JSON.stringify(state)); } catch {} };
@@ -115,6 +117,7 @@ function start(again) {
     $('mode').textContent = 'Caso aleatório';
   }
   state.g = state.g.filter(id => byId.has(id));
+  shown = null; // na primeira exibição, nenhuma carta anima
   $('in').value = $('msg').textContent = $('sug').innerHTML = ''; matches = [];
   render();
 }
@@ -122,23 +125,26 @@ function start(again) {
 function render() {
   const done = ended(), seen = {}, guesses = state.g.map(id => byId.get(id));
   guesses.forEach(f => { const m = match(f); CLUES.forEach(c => seen[c] ||= m[c]); });
-  const near = guesses.length ? guesses.reduce((a, b) => Math.abs(b.y - secret.y) < Math.abs(a.y - secret.y) ? b : a) : null;
   const pic = p => p[2] ? `<img src="${IMG}w185${p[2]}" alt="">` : `<span class="ini">${esc(p[1][0])}</span>`;
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
   const dirs = secret.ds || [secret.d];
   const card = (vis, name, label, style = '', cls = '') => `<div class="clue ${cls}" style="${style}"><div class="vis">${vis}</div><div class="nm">${name}</div><small>${label}</small></div>`;
-  const genre = (g, label) => { const [tint, icon] = GENRE[g] || ['#eadfc4', '🎬']; return card(`<span class="gi">${icon}</span>`, esc(g), label, `background:color-mix(in srgb,${tint} 28%,#f6edd3)`, 'open'); };
+  const oc = p => 'open' + (p ? ' pop' : '');
+  const genre = (g, label, p) => { const [tint, icon] = GENRE[g] || ['#eadfc4', '🎬']; return card(`<span class="gi">${icon}</span>`, esc(g), label, `--t:${tint}`, oc(p) + ' g'); };
   const open = {
-    dir: () => card(`<div class="duo">${dirs.slice(0, 2).map(pic).join('')}</div>`, esc(list(dirs.map(d => d[1]))), dirs.length > 1 ? 'Diretores' : 'Diretor', '', 'open'),
-    a1: () => card(`<div class="duo">${pic(secret.a[0])}</div>`, esc(secret.a[0][1]), LABEL.a1, '', 'open'),
-    a2: () => card(`<div class="duo">${pic(secret.a[1])}</div>`, esc(secret.a[1][1]), LABEL.a2, '', 'open'),
-    ano: () => card(`<em class="yr">${secret.y}</em>`, '', LABEL.ano, '', 'open'),
-    g1: () => genre(secret.g[0], LABEL.g1), g2: () => genre(secret.g[1], LABEL.g2)
+    dir: p => card(`<div class="duo">${dirs.slice(0, 2).map(pic).join('')}</div>`, esc(list(dirs.map(d => d[1]))), dirs.length > 1 ? 'Diretores' : 'Diretor', '', oc(p)),
+    a1: p => card(`<div class="duo">${pic(secret.a[0])}</div>`, esc(secret.a[0][1]), LABEL.a1, '', oc(p)),
+    a2: p => card(`<div class="duo">${pic(secret.a[1])}</div>`, esc(secret.a[1][1]), LABEL.a2, '', oc(p)),
+    ano: p => card(`<em class="yr">${secret.y}</em>`, '', LABEL.ano, '', oc(p)),
+    g1: p => genre(secret.g[0], LABEL.g1, p), g2: p => genre(secret.g[1], LABEL.g2, p)
   };
+  // só anima a carta que acabou de ser revelada; a dica do ano segue o último palpite
+  const init = !shown; shown ||= new Set();
+  const lastGuess = guesses[guesses.length - 1];
   $('clues').innerHTML = CLUES.map(c => {
-    if (seen[c] || done) return open[c]();
-    const arrow = c === 'ano' && near ? (secret.y > near.y ? '▲' : '▼') : '?';
-    return card(`<em>${arrow}</em>`, arrow === '▲' ? 'mais novo' : arrow === '▼' ? 'mais antigo' : '', LABEL[c]);
+    if (seen[c] || done) { const isNew = !init && !shown.has(c); shown.add(c); return open[c](isNew); }
+    const up = lastGuess && secret.y > lastGuess.y;
+    return card(`<em>${c === 'ano' && lastGuess ? (up ? '▲' : '▼') : '?'}</em>`, c === 'ano' && lastGuess ? `${up ? 'mais novo' : 'mais antigo'} que ${lastGuess.y}` : '', LABEL[c]);
   }).join('');
   $('photo').innerHTML = `<div class="pic">${done ? `<img src="${IMG}w342${secret.p}" alt="">` : '?'}</div><p>${done ? esc(secret.t) + ' (' + secret.y + ')' : 'Filme secreto'}</p>`;
   $('log').innerHTML = guesses.length ? '<small>Diário de investigação</small>' + guesses.map(f => {
