@@ -80,7 +80,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const START = '2026-12-20', RND = 'cinecaso_aleatorio';
-let films, all, byId, secret, state, mode, matches = [], sel = 0;
+let films, all, byId, casoById, secret, state, mode, matches = [], sel = 0;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(mode === 'dia' ? 'cinecaso_' + today : RND, JSON.stringify(state)); } catch {} };
@@ -110,7 +110,7 @@ function start(again) {
     $('mode').textContent = 'Caso do dia ' + today.split('-').reverse().join('/');
   } else {
     const old = read(RND);
-    if (!again && old && byId.has(old.id)) { state = old; secret = byId.get(old.id); }
+    if (!again && old && casoById.has(old.id)) { state = old; secret = casoById.get(old.id); }
     else { secret = films[Math.random() * films.length | 0]; state = fresh(secret.id); save(); }
     $('mode').textContent = 'Caso aleatório';
   }
@@ -173,7 +173,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.h
 onhashchange = () => start();
 Promise.all(['cinecaso.json', '../cinecontext/filmes.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(([caso, base]) => {
   all = base.films; all.forEach(f => f.key = norm(f.t)); byId = new Map(all.map(f => [f.id, f]));
-  films = caso.films.filter(f => byId.has(f.id));
+  films = caso.films.filter(f => byId.has(f.id)); casoById = new Map(films.map(f => [f.id, f]));
   document.querySelectorAll('[data-go]').forEach(b => b.disabled = false); $('load').hidden = true; start();
 }).catch(() => $('load').textContent = 'Não encontrei o cinecaso.json ou o filmes.json. Rode a ação no GitHub.');
 </script>
